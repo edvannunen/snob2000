@@ -28,10 +28,13 @@
 
 <div class="hero">
   <div class="photo"></div>
+  <div class="lang-switch" id="langSwitch" role="group" aria-label="Taal">
+    <button type="button" data-lang="nl">NL</button><button type="button" data-lang="en">EN</button>
+  </div>
   <div class="hero-content">
-    <span class="eyebrow"><span class="dot"></span> 2012 — 2025 · 14 jaargangen</span>
+    <span class="eyebrow"><span class="dot"></span> <span id="heroEyebrow">2012 — 2025 · 14 jaargangen</span></span>
     <h1>SNOB<span>2000</span></h1>
-    <p class="sub">De volledige geschiedenis van de lijst: <span class="mono">7.218</span> nummers ooit genoteerd.</p>
+    <p class="sub" id="heroSub">De volledige geschiedenis van de lijst: <span class="mono">7.218</span> nummers ooit genoteerd.</p>
   </div>
 </div>
 
@@ -40,9 +43,9 @@
 <main id="main"></main>
 
 <footer>
-  <img src="assets/favicon.jpg" alt="Snob 2000 logo">
-  SNOB 2000 dashboard · data 2012–2025
-  <div class="footer-copyright">&copy; <span id="year"></span> Ed van Nunen &middot; <a href="https://bier-en-brood.nl">bier-en-brood.nl</a><br>De getoonde data is afkomstig van derden en blijft eigendom van de oorspronkelijke bronnen. Dit dashboard is een persoonlijk, niet-commercieel project.</div>
+  <img src="assets/favicon.jpg" alt="Snob 2000 logo" id="footerLogo">
+  <span id="footerData">SNOB 2000 dashboard · data 2012–2025</span>
+  <div class="footer-copyright">&copy; <span id="year"></span> Ed van Nunen &middot; <a href="https://bier-en-brood.nl">bier-en-brood.nl</a><br><span id="footerDisclaimer">De getoonde data is afkomstig van derden en blijft eigendom van de oorspronkelijke bronnen. Dit dashboard is een persoonlijk, niet-commercieel project.</span></div>
 </footer>
 <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
 

@@ -5,6 +5,221 @@ const SONGS = DATA.songs;
 const CUR_YEAR = YEARS[YEARS.length-1]; // 2025
 const PALETTE = ['#c80000','#0c0c0d','#dd3d25','#52011c','#1e7d3c','#5b7fa6','#a9762c'];
 
+/* ============ I18N ============ */
+// Artist names and song titles come straight from the data and are never translated.
+const STRINGS = {
+  nl: {
+    locale:'nl-NL',
+    pageTitle:'SNOB 2000 — Dashboard',
+    heroEyebrow:(a,b,n)=> `${a} — ${b} · ${n} jaargangen`,
+    heroSub:(n)=> `De volledige geschiedenis van de lijst: <span class="mono">${n}</span> nummers ooit genoteerd.`,
+    footerData:(a,b)=> `SNOB 2000 dashboard · data ${a}–${b}`,
+    footerDisclaimer:'De getoonde data is afkomstig van derden en blijft eigendom van de oorspronkelijke bronnen. Dit dashboard is een persoonlijk, niet-commercieel project.',
+    logoAlt:'Snob 2000 logo',
+    langLabel:'Taal',
+
+    tabOverzicht:'Overzicht', tabHallOfFame:'Hall of Fame', tabStijgers:'Stijgers & dalers', tabNieuw:'Nieuwkomers',
+    tabZoeken:'Zoek & vergelijk', tabArtiesten:'Artiesten', tabDecennia:'Jaartallen', tabJaaroverzicht:'Jaaroverzicht',
+
+    thArtist:'Artiest', thTitle:'Titel', thYear:'Jaar', thEdition:'Jaargang', thPosition:'Positie', thTrend:'Verloop',
+    labelEdition:'JAARGANG',
+    was:(p)=> `was #${p}`,
+    addTitle:"Toevoegen aan de 'Zoek & Vergelijk' pagina",
+
+    // overzicht
+    ovKicker:'Snapshot', ovTitle:'Overzicht',
+    ovIntro:(n,y)=> `De lijst in cijfers: van alle ${n} nummers die ooit in de SNOB 2000 stonden tot de nieuwste ontwikkelingen in editie ${y}.`,
+    kpiUnique:'Unieke nummers ooit genoteerd',
+    kpiAllYears:(n)=> `Nummers alle ${n} jaar genoteerd`,
+    kpiArtists:'Unieke artiesten',
+    kpiOneHit:'Artiesten met precies 1 nummer',
+    yrsShort:'jr',
+    kpiRecord:'Record: meeste jaren genoteerd',
+    andMore:(n)=> ` + nog ${n}`,
+    kpiNew:(y)=> `Nieuwe binnenkomers in ${y}`,
+    kpiTopRelease:'Het jaartal met de meeste nummers over alle jaren',
+    nSongs:(n)=> `${n} nummers`,
+    turnoverTitle:'Verloop per jaargang', turnoverTag:'nieuwe binnenkomers',
+    top5Title:'Top 5 van dit moment',
+    bestDebutTitle:'Beste ooit-debuut',
+    enteredIn:(y)=> `binnengekomen in ${y}`,
+    bestDebutNote:(y)=> `Hoogste ooit binnengekomen nieuwkomer sinds start van de meting (${y}). Meer debuten onder Nieuwkomers.`,
+    biggestRiserTitle:(y)=> `Grootste stijger van ${y}`,
+    fromTo:(p1,y1,p2,y2)=> `van #${p1} (${y1}) naar #${p2} (${y2})`,
+    biggestRiserNote:'Meer stijgers en dalers, ook van eerdere jaargangen, onder Stijgers &amp; dalers.',
+    newEntries:'Nieuwe binnenkomers',
+
+    // zoeken
+    zkKicker:'Zoek & vergelijk', zkTitle:'Zoek & vergelijk',
+    zkIntro:'Zoek een nummer of artiest op en volg het noteringsverloop door de jaren heen. Voeg tot 6 nummers toe om te vergelijken.',
+    zkPlaceholder:'Zoek op artiest of titel…',
+    zkEmpty:'Nog niets geselecteerd — typ hierboven om te zoeken.',
+    zkCurrent:(p,y)=> `huidig: #${p} (${y})`,
+    zkNotRecent:'niet in recente lijst',
+    zkNoResults:'Geen resultaten',
+    toastAlready:(t)=> `${t} staat al in de 'Zoek & Vergelijk' vergelijking.`,
+    toastFull:(t)=> `${t} niet toegevoegd. De 'Zoek & Vergelijk' pagina heeft al het maximaal aantal van zes nummers.`,
+    toastAdded:(t)=> `${t} is toegevoegd aan de 'Zoek & Vergelijk' pagina.`,
+    axisPosition:'Positie (1 = hoogst)',
+
+    // hall of fame
+    hofKicker:'De legendes',
+    hofIntro:(n)=> `Nummers die zich al ${n} jaar op rij weten te handhaven.`,
+    hofCardTitle:(n)=> `Alle ${n} jaar genoteerd`,
+    hofNone:'Geen nummers voldoen (nog) aan dit criterium.',
+
+    // stijgers
+    stKicker:'Op & neer', stTitle:'Stijgers & dalers',
+    stIntro:'De grootste positieverbeteringen en -verslechteringen ten opzichte van het jaar ervoor.',
+    stRisers:'Grootste stijgers', stFallers:'Grootste dalers',
+    stNoData:(a,b)=> `Geen data voor ${a}→${b}`,
+
+    // nieuw
+    nwKicker:'Vers binnen', nwTitle:'Nieuwkomers',
+    nwIntro:'Nummers die voor het eerst in de lijst verschenen — per jaargang, en de beste binnenkomers aller tijden.',
+    nwCardTitle:'Nieuwe binnenkomers',
+    nwTopTitle:'Hoogste ooit binnengekomen', nwTopTag:'top 15, alle jaargangen',
+    nwCount:(n,y)=> `${n} nieuw in ${y}`,
+    nwNone:'Geen nieuwkomers gevonden',
+    nwMore:(n)=> `+ ${n} meer (top 100 getoond)`,
+
+    // artiesten
+    arKicker:'Chart-koningen', arTitle:'Artiesten',
+    arIntro:'Welke artiesten domineren de SNOB 2000 — in aantal nummers en in jaren aanwezigheid.',
+    arSortSongs:'Meeste nummers (totaal)', arSortYears:'Meeste jaargangen actief', arSortCur:(y)=> `Meeste nummers in ${y}`,
+    arThSongs:'Nummers (totaal)', arThYears:'Jaargangen actief', arThCur:(y)=> `In ${y}`,
+
+    // decennia
+    dcKicker:'Muziekgeschiedenis', dcTitle:'Decennium &amp; jaartallen verdeling',
+    dcIntro:'Uit welk decennium of jaartal komen de nummers in de SNOB 2000, gebaseerd op releasejaar. Klik op een decennium voor een uitsplitsing naar de jaartallen.',
+    dcGroupBy:'VERDELING PER', dcDecade:'Decennium', dcYear:'Jaartal',
+    dcAllEditions:(n)=> `Alle jaargangen (${n})`,
+    dcUnknown:(u,pct,n)=> `${u} nummer(s) zonder bekend releasejaar niet meegeteld (${pct}% van ${n}).`,
+    dcBack:(d)=> `← Terug naar decennia (jaren ${d}s)`,
+    dcSongs:'Nummers',
+
+    // jaaroverzicht
+    joKicker:'Terug in de tijd', joTitle:'Jaar-voor-jaar',
+    joIntro:'Blader door de volledige lijst van elke jaargang, met vergelijking ten opzichte van het jaar ervoor.',
+    joShow:'TOON', joFull:'Volledig',
+    joExTTitle:'Verwijderd wegens Top 2000',
+    joShortlist:'KEUZELIJST', joShortlistTitle:'Stond dat jaar in de Keuzelijst voor de Top 2000',
+    joNew:'NIEUW',
+  },
+  en: {
+    locale:'en-GB',
+    pageTitle:'SNOB 2000 — Dashboard',
+    heroEyebrow:(a,b,n)=> `${a} — ${b} · ${n} editions`,
+    heroSub:(n)=> `The complete history of the countdown: <span class="mono">${n}</span> songs ever listed.`,
+    footerData:(a,b)=> `SNOB 2000 dashboard · data ${a}–${b}`,
+    footerDisclaimer:'The data shown comes from third parties and remains the property of the original sources. This dashboard is a personal, non-commercial project.',
+    logoAlt:'Snob 2000 logo',
+    langLabel:'Language',
+
+    tabOverzicht:'Overview', tabHallOfFame:'Hall of Fame', tabStijgers:'Risers & fallers', tabNieuw:'New entries',
+    tabZoeken:'Search & compare', tabArtiesten:'Artists', tabDecennia:'Release years', tabJaaroverzicht:'Year by year',
+
+    thArtist:'Artist', thTitle:'Title', thYear:'Year', thEdition:'Edition', thPosition:'Position', thTrend:'Trend',
+    labelEdition:'EDITION',
+    was:(p)=> `was #${p}`,
+    addTitle:"Add to the 'Search & Compare' page",
+
+    // overzicht
+    ovKicker:'Snapshot', ovTitle:'Overview',
+    ovIntro:(n,y)=> `The countdown in numbers: from all ${n} songs that ever made the SNOB 2000 to the latest developments in the ${y} edition.`,
+    kpiUnique:'Unique songs ever listed',
+    kpiAllYears:(n)=> `Songs listed in all ${n} years`,
+    kpiArtists:'Unique artists',
+    kpiOneHit:'Artists with exactly 1 song',
+    yrsShort:'yrs',
+    kpiRecord:'Record: most years listed',
+    andMore:(n)=> ` + ${n} more`,
+    kpiNew:(y)=> `New entries in ${y}`,
+    kpiTopRelease:'Release year with the most songs across all editions',
+    nSongs:(n)=> `${n} songs`,
+    turnoverTitle:'Turnover per edition', turnoverTag:'new entries',
+    top5Title:'Current top 5',
+    bestDebutTitle:'Best debut ever',
+    enteredIn:(y)=> `entered in ${y}`,
+    bestDebutNote:(y)=> `Highest-ever new entry since records began (${y}). More debuts under New entries.`,
+    biggestRiserTitle:(y)=> `Biggest riser of ${y}`,
+    fromTo:(p1,y1,p2,y2)=> `from #${p1} (${y1}) to #${p2} (${y2})`,
+    biggestRiserNote:'More risers and fallers, including earlier editions, under Risers &amp; fallers.',
+    newEntries:'New entries',
+
+    // zoeken
+    zkKicker:'Search & compare', zkTitle:'Search & compare',
+    zkIntro:'Look up a song or artist and follow its chart history over the years. Add up to 6 songs to compare.',
+    zkPlaceholder:'Search by artist or title…',
+    zkEmpty:'Nothing selected yet — type above to search.',
+    zkCurrent:(p,y)=> `current: #${p} (${y})`,
+    zkNotRecent:'not in a recent list',
+    zkNoResults:'No results',
+    toastAlready:(t)=> `${t} is already in the 'Search & Compare' comparison.`,
+    toastFull:(t)=> `${t} not added. The 'Search & Compare' page already holds the maximum of six songs.`,
+    toastAdded:(t)=> `${t} has been added to the 'Search & Compare' page.`,
+    axisPosition:'Position (1 = highest)',
+
+    // hall of fame
+    hofKicker:'The legends',
+    hofIntro:(n)=> `Songs that have held their place for ${n} years in a row.`,
+    hofCardTitle:(n)=> `Listed in all ${n} years`,
+    hofNone:'No songs meet this criterion (yet).',
+
+    // stijgers
+    stKicker:'Up & down', stTitle:'Risers & fallers',
+    stIntro:'The biggest climbs and drops in position compared with the previous year.',
+    stRisers:'Biggest risers', stFallers:'Biggest fallers',
+    stNoData:(a,b)=> `No data for ${a}→${b}`,
+
+    // nieuw
+    nwKicker:'Fresh in', nwTitle:'New entries',
+    nwIntro:'Songs that appeared in the list for the first time — per edition, plus the best entries of all time.',
+    nwCardTitle:'New entries',
+    nwTopTitle:'Highest-ever new entries', nwTopTag:'top 15, all editions',
+    nwCount:(n,y)=> `${n} new in ${y}`,
+    nwNone:'No new entries found',
+    nwMore:(n)=> `+ ${n} more (top 100 shown)`,
+
+    // artiesten
+    arKicker:'Chart royalty', arTitle:'Artists',
+    arIntro:'Which artists dominate the SNOB 2000 — by number of songs and by years present.',
+    arSortSongs:'Most songs (total)', arSortYears:'Most editions active', arSortCur:(y)=> `Most songs in ${y}`,
+    arThSongs:'Songs (total)', arThYears:'Editions active', arThCur:(y)=> `In ${y}`,
+
+    // decennia
+    dcKicker:'Music history', dcTitle:'Decade &amp; release year breakdown',
+    dcIntro:'Which decade or year do the SNOB 2000 songs come from, based on release year. Click a decade for a breakdown by year.',
+    dcGroupBy:'GROUP BY', dcDecade:'Decade', dcYear:'Year',
+    dcAllEditions:(n)=> `All editions (${n})`,
+    dcUnknown:(u,pct,n)=> `${u} song(s) without a known release year not counted (${pct}% of ${n}).`,
+    dcBack:(d)=> `← Back to decades (the ${d}s)`,
+    dcSongs:'Songs',
+
+    // jaaroverzicht
+    joKicker:'Back in time', joTitle:'Year by year',
+    joIntro:'Browse the full list of every edition, compared with the year before.',
+    joShow:'SHOW', joFull:'Full list',
+    joExTTitle:'Removed because of the Top 2000',
+    joShortlist:'SHORTLIST', joShortlistTitle:'Was on the Top 2000 shortlist that year',
+    joNew:'NEW',
+  },
+};
+const LANGS = Object.keys(STRINGS);
+
+function initialLang(){
+  const fromUrl = new URLSearchParams(location.search).get('lang');
+  if(LANGS.includes(fromUrl)) return fromUrl;
+  try { const saved = localStorage.getItem('snob-lang'); if(LANGS.includes(saved)) return saved; } catch(e){}
+  return (navigator.language||'').toLowerCase().startsWith('nl') ? 'nl' : 'en';
+}
+let LANG = initialLang();
+
+function t(key, ...args){
+  const v = STRINGS[LANG][key] ?? STRINGS.nl[key];
+  return typeof v === 'function' ? v(...args) : v;
+}
+
 /* ---------- helpers ---------- */
 function isNum(v){ return typeof v === 'number'; }
 function posIn(song, year){ const v = song.p[String(year)]; return isNum(v) ? v : null; }
@@ -14,29 +229,29 @@ function currentRank(song){
   for(let i=YEARS.length-1;i>=0;i--){ const y=YEARS[i]; const p=posIn(song,y); if(p!==null) return {year:y, pos:p}; }
   return null;
 }
-function fmtNum(n){ return n.toLocaleString('nl-NL'); }
+function fmtNum(n){ return n.toLocaleString(t('locale')); }
 function esc(s){ return (s+'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 function songLabel(song){ return `${song.a} — ${song.t}`; }
 
 /* ============ TAB FRAMEWORK ============ */
 const TABS = [
-  {id:'overzicht', label:'Overzicht'},
-  {id:'halloffame', label:'Hall of Fame'},
-  {id:'stijgers', label:'Stijgers & dalers'},
-  {id:'nieuw', label:'Nieuwkomers'},
-  {id:'zoeken', label:'Zoek & vergelijk'},
-  {id:'artiesten', label:'Artiesten'},
-  {id:'decennia', label:'Jaartallen'},
-  {id:'jaaroverzicht', label:'Jaaroverzicht'},
+  {id:'overzicht', key:'tabOverzicht'},
+  {id:'halloffame', key:'tabHallOfFame'},
+  {id:'stijgers', key:'tabStijgers'},
+  {id:'nieuw', key:'tabNieuw'},
+  {id:'zoeken', key:'tabZoeken'},
+  {id:'artiesten', key:'tabArtiesten'},
+  {id:'decennia', key:'tabDecennia'},
+  {id:'jaaroverzicht', key:'tabJaaroverzicht'},
 ];
 
 const nav = document.getElementById('nav');
 const main = document.getElementById('main');
-const rendered = {};
+let rendered = {};
+let activeTab = null;
 
 TABS.forEach(t=>{
   const btn = document.createElement('button');
-  btn.textContent = t.label;
   btn.dataset.tab = t.id;
   btn.addEventListener('click', ()=> activate(t.id));
   nav.appendChild(btn);
@@ -48,15 +263,50 @@ TABS.forEach(t=>{
 });
 
 function activate(id){
+  activeTab = id;
   document.querySelectorAll('nav button').forEach(b=> b.classList.toggle('active', b.dataset.tab===id));
   document.querySelectorAll('section.panel').forEach(p=> p.classList.toggle('active', p.id==='panel-'+id));
   if(!rendered[id]){ RENDERERS[id](); rendered[id]=true; }
   window.scrollTo({top:0, behavior:'instant'});
 }
 
+/* ---------- static page text + language switch ---------- */
+function applyStaticText(){
+  document.documentElement.lang = LANG;
+  document.title = t('pageTitle');
+  document.getElementById('heroEyebrow').textContent = t('heroEyebrow', YEARS[0], CUR_YEAR, YEARS.length);
+  document.getElementById('heroSub').innerHTML = t('heroSub', fmtNum(SONGS.length));
+  document.getElementById('footerData').textContent = t('footerData', YEARS[0], CUR_YEAR);
+  document.getElementById('footerDisclaimer').textContent = t('footerDisclaimer');
+  document.getElementById('footerLogo').alt = t('logoAlt');
+  document.getElementById('langSwitch').setAttribute('aria-label', t('langLabel'));
+  document.querySelectorAll('#langSwitch button').forEach(b=>{
+    const on = b.dataset.lang===LANG;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', on);
+  });
+  nav.querySelectorAll('button').forEach(b=> b.textContent = t(TABS.find(x=>x.id===b.dataset.tab).key));
+}
+
+function setLang(lang){
+  if(lang===LANG || !LANGS.includes(lang)) return;
+  LANG = lang;
+  try { localStorage.setItem('snob-lang', lang); } catch(e){}
+  // throw away every rendered panel (and its charts) so it is rebuilt in the new language on next view
+  document.querySelectorAll('section.panel canvas').forEach(c=> Chart.getChart(c)?.destroy());
+  compareChartObj = null; decadeChartObj = null;
+  document.querySelectorAll('section.panel').forEach(p=> p.innerHTML='');
+  rendered = {};
+  applyStaticText();
+  const keepScroll = window.scrollY;
+  activate(activeTab);
+  window.scrollTo({top:keepScroll, behavior:'instant'});
+}
+document.querySelectorAll('#langSwitch button').forEach(b=> b.addEventListener('click', ()=> setLang(b.dataset.lang)));
+
 /* ---------- add-to-compare button (used across every song table) ---------- */
 function addBtnHtml(id){
-  return `<td class="add-col"><button class="add-compare-btn" data-add="${id}" title="Toevoegen aan de 'Zoek &amp; Vergelijk' pagina">+</button></td>`;
+  return `<td class="add-col"><button class="add-compare-btn" data-add="${id}" title="${esc(t('addTitle'))}">+</button></td>`;
 }
 document.addEventListener('click', (e)=>{
   const btn = e.target.closest('[data-add]');
@@ -136,27 +386,27 @@ function renderOverzicht(){
 
   panel.innerHTML = `
     <div class="section-head">
-      <span class="kicker">Snapshot</span>
-      <h2>Overzicht</h2>
-      <p>De lijst in cijfers: van alle ${fmtNum(totalSongs)} nummers die ooit in de SNOB 2000 stonden tot de nieuwste ontwikkelingen in editie ${CUR_YEAR}.</p>
+      <span class="kicker">${t('ovKicker')}</span>
+      <h2>${t('ovTitle')}</h2>
+      <p>${t('ovIntro', fmtNum(totalSongs), CUR_YEAR)}</p>
     </div>
     <div class="kpi-grid">
-      <div class="kpi"><div class="num">${fmtNum(totalSongs)}</div><div class="label">Unieke nummers ooit genoteerd</div><div class="sub">2012 &ndash; ${CUR_YEAR}</div></div>
-      <div class="kpi"><div class="num">${fmtNum(all14.length)}</div><div class="label">Nummers alle ${YEARS.length} jaar genoteerd</div></div>
-      <div class="kpi"><div class="num">${fmtNum(artistCounts.size)}</div><div class="label">Unieke artiesten</div></div>
-      <div class="kpi"><div class="num">${fmtNum(oneHitArtists)}</div><div class="label">Artiesten met precies 1 nummer</div></div>
-      <div class="kpi"><div class="num">${recordCount}<small> jr</small></div><div class="label">Record: meeste jaren genoteerd</div><div class="sub">${esc(songLabel(recordHolder))}${all14.length>1 ? ` + nog ${all14.length-1}` : ''}</div></div>
-      <div class="kpi"><div class="num">${fmtNum(newThisYear)}</div><div class="label">Nieuwe binnenkomers in ${CUR_YEAR}</div></div>
-      ${topReleaseYear ? `<div class="kpi"><div class="num">${topReleaseYear.year}</div><div class="label">Het jaartal met de meeste nummers over alle jaren</div><div class="sub">${fmtNum(topReleaseYear.count)} nummers</div></div>` : ''}
+      <div class="kpi"><div class="num">${fmtNum(totalSongs)}</div><div class="label">${t('kpiUnique')}</div><div class="sub">${YEARS[0]} &ndash; ${CUR_YEAR}</div></div>
+      <div class="kpi"><div class="num">${fmtNum(all14.length)}</div><div class="label">${t('kpiAllYears', YEARS.length)}</div></div>
+      <div class="kpi"><div class="num">${fmtNum(artistCounts.size)}</div><div class="label">${t('kpiArtists')}</div></div>
+      <div class="kpi"><div class="num">${fmtNum(oneHitArtists)}</div><div class="label">${t('kpiOneHit')}</div></div>
+      <div class="kpi"><div class="num">${recordCount}<small> ${t('yrsShort')}</small></div><div class="label">${t('kpiRecord')}</div><div class="sub">${esc(songLabel(recordHolder))}${all14.length>1 ? t('andMore', all14.length-1) : ''}</div></div>
+      <div class="kpi"><div class="num">${fmtNum(newThisYear)}</div><div class="label">${t('kpiNew', CUR_YEAR)}</div></div>
+      ${topReleaseYear ? `<div class="kpi"><div class="num">${topReleaseYear.year}</div><div class="label">${t('kpiTopRelease')}</div><div class="sub">${t('nSongs', fmtNum(topReleaseYear.count))}</div></div>` : ''}
     </div>
 
     <div class="grid-2">
       <div class="card">
-        <h3>Verloop per jaargang <span class="tag">nieuwe binnenkomers</span></h3>
+        <h3>${t('turnoverTitle')} <span class="tag">${t('turnoverTag')}</span></h3>
         <canvas id="turnoverChart" height="220"></canvas>
       </div>
       <div class="card">
-        <h3>Top 5 van dit moment <span class="tag">${CUR_YEAR}</span></h3>
+        <h3>${t('top5Title')} <span class="tag">${CUR_YEAR}</span></h3>
         <table>
           <tbody>
           ${top5.map(s=> `<tr><td class="rank">${posIn(s,CUR_YEAR)}</td><td class="artist-name">${esc(s.a)}</td><td class="title-name">${esc(s.t)}</td>${addBtnHtml(s.id)}</tr>`).join('')}
@@ -167,27 +417,27 @@ function renderOverzicht(){
 
     <div class="grid-2">
       <div class="card">
-        <h3>Beste ooit-debuut</h3>
+        <h3>${t('bestDebutTitle')}</h3>
         ${bestDebut ? `
           <div style="padding:10px 0;">
             <div class="mono" style="font-size:42px;color:var(--red);line-height:1;">#${bestDebut.pos}</div>
             <div class="artist-name" style="margin-top:10px;font-size:16px;">${esc(bestDebut.song.a)}</div>
             <div class="title-name">${esc(bestDebut.song.t)}</div>
-            <div class="sub mono" style="margin-top:8px;color:#a19c8e;">binnengekomen in ${bestDebut.year}</div>
+            <div class="sub mono" style="margin-top:8px;color:#a19c8e;">${t('enteredIn', bestDebut.year)}</div>
           </div>
-          <p style="font-size:12.5px;color:#8a8578;margin-top:8px;">Hoogste ooit binnengekomen nieuwkomer sinds start van de meting (${YEARS[0]}). Meer debuten onder Nieuwkomers.</p>
+          <p style="font-size:12.5px;color:#8a8578;margin-top:8px;">${t('bestDebutNote', YEARS[0])}</p>
         ` : ''}
       </div>
       <div class="card">
-        <h3>Grootste stijger van ${CUR_YEAR}</h3>
+        <h3>${t('biggestRiserTitle', CUR_YEAR)}</h3>
         ${biggestRiser ? `
           <div style="padding:10px 0;">
             <div class="mono" style="font-size:42px;color:var(--up);line-height:1;">&#9650; ${biggestRiser.delta}</div>
             <div class="artist-name" style="margin-top:10px;font-size:16px;">${esc(biggestRiser.song.a)}</div>
             <div class="title-name">${esc(biggestRiser.song.t)}</div>
-            <div class="sub mono" style="margin-top:8px;color:#a19c8e;">van #${biggestRiser.p1} (${prevY}) naar #${biggestRiser.p2} (${CUR_YEAR})</div>
+            <div class="sub mono" style="margin-top:8px;color:#a19c8e;">${t('fromTo', biggestRiser.p1, prevY, biggestRiser.p2, CUR_YEAR)}</div>
           </div>
-          <p style="font-size:12.5px;color:#8a8578;margin-top:8px;">Meer stijgers en dalers, ook van eerdere jaargangen, onder Stijgers &amp; dalers.</p>
+          <p style="font-size:12.5px;color:#8a8578;margin-top:8px;">${t('biggestRiserNote')}</p>
         ` : ''}
       </div>
     </div>
@@ -196,9 +446,9 @@ function renderOverzicht(){
   new Chart(document.getElementById('turnoverChart'), {
     type:'bar',
     data:{ labels:turnoverYears, datasets:[{
-      label:'Nieuwe binnenkomers', data:turnover, backgroundColor:'#c80000', borderRadius:4, maxBarThickness:38
+      label:t('newEntries'), data:turnover, backgroundColor:'#c80000', borderRadius:4, maxBarThickness:38
     }]},
-    options:{ plugins:{legend:{display:false}}, scales:{ y:{ grid:{color:'#eee6da'} }, x:{grid:{display:false}} } }
+    options:{ locale:t('locale'), plugins:{legend:{display:false}}, scales:{ y:{ grid:{color:'#eee6da'} }, x:{grid:{display:false}} } }
   });
 }
 
@@ -208,20 +458,20 @@ function renderZoeken(){
   const panel = document.getElementById('panel-zoeken');
   panel.innerHTML = `
     <div class="section-head">
-      <span class="kicker">Zoek & vergelijk</span>
-      <h2>Zoek & vergelijk</h2>
-      <p>Zoek een nummer of artiest op en volg het noteringsverloop door de jaren heen. Voeg tot 6 nummers toe om te vergelijken.</p>
+      <span class="kicker">${t('zkKicker')}</span>
+      <h2>${t('zkTitle')}</h2>
+      <p>${t('zkIntro')}</p>
     </div>
     <div class="card">
       <div class="controls">
         <div class="search-box">
-          <input type="text" id="searchInput" placeholder="Zoek op artiest of titel…" autocomplete="off">
+          <input type="text" id="searchInput" placeholder="${esc(t('zkPlaceholder'))}" autocomplete="off">
           <div class="search-results" id="searchResults"></div>
         </div>
       </div>
       <div class="chips" id="chips"></div>
       <canvas id="compareChart" height="110"></canvas>
-      <div id="compareEmpty" class="empty-hint">Nog niets geselecteerd — typ hierboven om te zoeken.</div>
+      <div id="compareEmpty" class="empty-hint">${t('zkEmpty')}</div>
     </div>
   `;
 
@@ -234,8 +484,8 @@ function renderZoeken(){
     const matches = SONGS.filter(s=> (s.a+' '+s.t).toLowerCase().includes(q)).slice(0,30);
     results.innerHTML = matches.map(s=>{
       const cr = currentRank(s);
-      return `<div data-id="${s.id}"><strong>${esc(s.a)}</strong> — ${esc(s.t)}<small>${cr? 'huidig: #'+cr.pos+' ('+cr.year+')' : 'niet in recente lijst'}</small></div>`;
-    }).join('') || '<div style="color:#a19c8e;">Geen resultaten</div>';
+      return `<div data-id="${s.id}"><strong>${esc(s.a)}</strong> — ${esc(s.t)}<small>${cr? t('zkCurrent', cr.pos, cr.year) : t('zkNotRecent')}</small></div>`;
+    }).join('') || `<div style="color:#a19c8e;">${t('zkNoResults')}</div>`;
     results.classList.add('show');
   });
   document.addEventListener('click', (e)=>{
@@ -253,16 +503,16 @@ function renderZoeken(){
 function addCompare(id){
   const s = SONGS.find(x=>x.id===id);
   if(compareList.includes(id)){
-    showToast(`${s.t} staat al in de 'Zoek & Vergelijk' vergelijking.`);
+    showToast(t('toastAlready', s.t));
     return;
   }
   if(compareList.length>=6){
-    showToast(`${s.t} niet toegevoegd. De 'Zoek & Vergelijk' pagina heeft al het maximaal aantal van zes nummers.`);
+    showToast(t('toastFull', s.t));
     return;
   }
   compareList.push(id);
   renderChips(); renderCompareChart();
-  showToast(`${s.t} is toegevoegd aan de 'Zoek & Vergelijk' pagina.`);
+  showToast(t('toastAdded', s.t));
 }
 function removeCompare(id){
   compareList = compareList.filter(x=>x!==id);
@@ -296,7 +546,8 @@ function renderCompareChart(){
     type:'line',
     data:{ labels:YEARS, datasets },
     options:{
-      scales:{ y:{ reverse:true, title:{display:true,text:'Positie (1 = hoogst)'}, grid:{color:'#eee6da'} }, x:{grid:{display:false}} },
+      locale:t('locale'),
+      scales:{ y:{ reverse:true, title:{display:true,text:t('axisPosition')}, grid:{color:'#eee6da'} }, x:{grid:{display:false}} },
       plugins:{ legend:{ position:'bottom', labels:{boxWidth:10, font:{size:11}} },
         tooltip:{ callbacks:{ label:(ctx)=> ctx.dataset.label + ': #' + (ctx.raw ?? '—') } } }
     }
@@ -311,21 +562,21 @@ function renderHallOfFame(){
 
   panel.innerHTML = `
     <div class="section-head">
-      <span class="kicker">De legendes</span>
-      <h2>Hall of Fame</h2>
-      <p>Nummers die zich al ${YEARS.length} jaar op rij weten te handhaven.</p>
+      <span class="kicker">${t('hofKicker')}</span>
+      <h2>${t('tabHallOfFame')}</h2>
+      <p>${t('hofIntro', YEARS.length)}</p>
     </div>
     <div class="card">
-      <h3>Alle ${YEARS.length} jaar genoteerd <span class="tag">${all14.length} nummers</span></h3>
+      <h3>${t('hofCardTitle', YEARS.length)} <span class="tag">${t('nSongs', all14.length)}</span></h3>
       <div class="table-wrap hof-wrap">
         <table>
-          <thead><tr><th>#${CUR_YEAR}</th><th>Artiest</th><th>Titel</th><th>Jaar</th><th>Verloop</th><th></th></tr></thead>
+          <thead><tr><th>#${CUR_YEAR}</th><th>${t('thArtist')}</th><th>${t('thTitle')}</th><th>${t('thYear')}</th><th>${t('thTrend')}</th><th></th></tr></thead>
           <tbody>
           ${all14.map(s=>{
             const cr = currentRank(s);
             const spark = YEARS.map(y=> posIn(s,y) ?? '--').join(',');
             return `<tr><td class="rank">${cr?cr.pos:'—'}</td><td class="artist-name">${esc(s.a)}</td><td class="title-name title-narrow">${esc(s.t)}</td><td class="mono">${s.y??'—'}</td><td class="mono verloop-col">${spark}</td>${addBtnHtml(s.id)}</tr>`;
-          }).join('') || '<tr><td colspan="6" style="color:#a19c8e;">Geen nummers voldoen (nog) aan dit criterium.</td></tr>'}
+          }).join('') || `<tr><td colspan="6" style="color:#a19c8e;">${t('hofNone')}</td></tr>`}
           </tbody>
         </table>
       </div>
@@ -339,17 +590,17 @@ function renderStijgers(){
   const selectableYears = YEARS.slice(1); // need a previous year
   panel.innerHTML = `
     <div class="section-head">
-      <span class="kicker">Op & neer</span>
-      <h2>Stijgers & dalers</h2>
-      <p>De grootste positieverbeteringen en -verslechteringen ten opzichte van het jaar ervoor.</p>
+      <span class="kicker">${t('stKicker')}</span>
+      <h2>${t('stTitle')}</h2>
+      <p>${t('stIntro')}</p>
     </div>
     <div class="controls">
-      <label class="mono" style="font-size:12px;color:#8a8578;">JAARGANG</label>
+      <label class="mono" style="font-size:12px;color:#8a8578;">${t('labelEdition')}</label>
       <select id="yearSelect">${[...selectableYears].reverse().map(y=> `<option value="${y}" ${y===CUR_YEAR?'selected':''}>${y}</option>`).join('')}</select>
     </div>
     <div class="grid-2">
-      <div class="card"><h3>Grootste stijgers</h3><div class="table-wrap" id="risersWrap"></div></div>
-      <div class="card"><h3>Grootste dalers</h3><div class="table-wrap" id="fallersWrap"></div></div>
+      <div class="card"><h3>${t('stRisers')}</h3><div class="table-wrap" id="risersWrap"></div></div>
+      <div class="card"><h3>${t('stFallers')}</h3><div class="table-wrap" id="fallersWrap"></div></div>
     </div>
   `;
   document.getElementById('yearSelect').addEventListener('change', drawStijgers);
@@ -369,11 +620,12 @@ function drawStijgers(){
     return list.map(({s,p1,p2,delta})=>{
       const cls = delta>0?'move-up':(delta<0?'move-down':'move-flat');
       const arrow = delta>0? '▲':(delta<0?'▼':'—');
-      return `<tr><td class="rank">${p2}</td><td class="artist-name">${esc(s.a)}</td><td class="title-name">${esc(s.t)}</td><td class="mono" style="color:#a19c8e;">was #${p1}</td><td class="${cls}">${arrow} ${Math.abs(delta)}</td>${addBtnHtml(s.id)}</tr>`;
-    }).join('') || `<tr><td colspan="6" style="color:#a19c8e;">Geen data voor ${prev}→${y}</td></tr>`;
+      return `<tr><td class="rank">${p2}</td><td class="artist-name">${esc(s.a)}</td><td class="title-name">${esc(s.t)}</td><td class="mono" style="color:#a19c8e;">${t('was', p1)}</td><td class="${cls}">${arrow} ${Math.abs(delta)}</td>${addBtnHtml(s.id)}</tr>`;
+    }).join('') || `<tr><td colspan="6" style="color:#a19c8e;">${t('stNoData', prev, y)}</td></tr>`;
   }
-  document.getElementById('risersWrap').innerHTML = `<table><thead><tr><th>#${y}</th><th>Artiest</th><th>Titel</th><th>${prev}</th><th>Δ</th><th></th></tr></thead><tbody>${rows(risers)}</tbody></table>`;
-  document.getElementById('fallersWrap').innerHTML = `<table><thead><tr><th>#${y}</th><th>Artiest</th><th>Titel</th><th>${prev}</th><th>Δ</th><th></th></tr></thead><tbody>${rows(fallers)}</tbody></table>`;
+  const head = `<thead><tr><th>#${y}</th><th>${t('thArtist')}</th><th>${t('thTitle')}</th><th>${prev}</th><th>Δ</th><th></th></tr></thead>`;
+  document.getElementById('risersWrap').innerHTML = `<table>${head}<tbody>${rows(risers)}</tbody></table>`;
+  document.getElementById('fallersWrap').innerHTML = `<table>${head}<tbody>${rows(fallers)}</tbody></table>`;
 }
 
 /* ============ 5. NIEUWKOMERS ============ */
@@ -394,22 +646,22 @@ function renderNieuw(){
 
   panel.innerHTML = `
     <div class="section-head">
-      <span class="kicker">Vers binnen</span>
-      <h2>Nieuwkomers</h2>
-      <p>Nummers die voor het eerst in de lijst verschenen — per jaargang, en de beste binnenkomers aller tijden.</p>
+      <span class="kicker">${t('nwKicker')}</span>
+      <h2>${t('nwTitle')}</h2>
+      <p>${t('nwIntro')}</p>
     </div>
     <div class="controls">
-      <label class="mono" style="font-size:12px;color:#8a8578;">JAARGANG</label>
+      <label class="mono" style="font-size:12px;color:#8a8578;">${t('labelEdition')}</label>
       <select id="yearSelectNew">${[...selectableYears].reverse().map(y=> `<option value="${y}" ${y===CUR_YEAR?'selected':''}>${y}</option>`).join('')}</select>
     </div>
     <div class="card">
-      <h3>Nieuwe binnenkomers <span class="tag" id="newCount"></span></h3>
+      <h3>${t('nwCardTitle')} <span class="tag" id="newCount"></span></h3>
       <div class="table-wrap" id="newcomersWrap"></div>
     </div>
     <div class="card">
-      <h3>Hoogste ooit binnengekomen <span class="tag">top 15, alle jaargangen</span></h3>
+      <h3>${t('nwTopTitle')} <span class="tag">${t('nwTopTag')}</span></h3>
       <div class="table-wrap">
-        <table><thead><tr><th>Positie</th><th>Artiest</th><th>Titel</th><th>Jaargang</th><th></th></tr></thead>
+        <table><thead><tr><th>${t('thPosition')}</th><th>${t('thArtist')}</th><th>${t('thTitle')}</th><th>${t('thEdition')}</th><th></th></tr></thead>
           <tbody>${topDebuts.map(d=> `<tr><td class="rank">#${d.pos}</td><td class="artist-name">${esc(d.s.a)}</td><td class="title-name">${esc(d.s.t)}</td><td class="mono">${d.year}</td>${addBtnHtml(d.s.id)}</tr>`).join('')}</tbody>
         </table>
       </div>
@@ -428,12 +680,12 @@ function drawNewcomers(){
     if(!earlierCharted) newcomers.push({s,pos:p});
   });
   newcomers.sort((a,b)=> a.pos-b.pos);
-  document.getElementById('newCount').textContent = newcomers.length + ' nieuw in ' + y;
+  document.getElementById('newCount').textContent = t('nwCount', newcomers.length, y);
   document.getElementById('newcomersWrap').innerHTML = `
-    <table><thead><tr><th>#${y}</th><th>Artiest</th><th>Titel</th><th>Jaar</th><th></th></tr></thead>
-      <tbody>${newcomers.slice(0,100).map(({s,pos})=> `<tr><td class="rank">${pos}</td><td class="artist-name">${esc(s.a)}</td><td class="title-name">${esc(s.t)}</td><td class="mono">${s.y??'—'}</td>${addBtnHtml(s.id)}</tr>`).join('') || '<tr><td colspan="5" style="color:#a19c8e;">Geen nieuwkomers gevonden</td></tr>'}</tbody>
+    <table><thead><tr><th>#${y}</th><th>${t('thArtist')}</th><th>${t('thTitle')}</th><th>${t('thYear')}</th><th></th></tr></thead>
+      <tbody>${newcomers.slice(0,100).map(({s,pos})=> `<tr><td class="rank">${pos}</td><td class="artist-name">${esc(s.a)}</td><td class="title-name">${esc(s.t)}</td><td class="mono">${s.y??'—'}</td>${addBtnHtml(s.id)}</tr>`).join('') || `<tr><td colspan="5" style="color:#a19c8e;">${t('nwNone')}</td></tr>`}</tbody>
     </table>
-    ${newcomers.length>100? `<p style="font-size:12px;color:#a19c8e;padding:8px;">+ ${newcomers.length-100} meer (top 100 getoond)</p>`:''}
+    ${newcomers.length>100? `<p style="font-size:12px;color:#a19c8e;padding:8px;">${t('nwMore', newcomers.length-100)}</p>`:''}
   `;
 }
 
@@ -453,15 +705,15 @@ function renderArtiesten(){
 
   panel.innerHTML = `
     <div class="section-head">
-      <span class="kicker">Chart-koningen</span>
-      <h2>Artiesten</h2>
-      <p>Welke artiesten domineren de SNOB 2000 — in aantal nummers en in jaren aanwezigheid.</p>
+      <span class="kicker">${t('arKicker')}</span>
+      <h2>${t('arTitle')}</h2>
+      <p>${t('arIntro')}</p>
     </div>
     <div class="card">
       <div class="btnrow" style="margin-bottom:14px;">
-        <button class="pill-btn active" data-sort="songCount">Meeste nummers (totaal)</button>
-        <button class="pill-btn" data-sort="yearCount">Meeste jaargangen actief</button>
-        <button class="pill-btn" data-sort="curSongs">Meeste nummers in ${CUR_YEAR}</button>
+        <button class="pill-btn active" data-sort="songCount">${t('arSortSongs')}</button>
+        <button class="pill-btn" data-sort="yearCount">${t('arSortYears')}</button>
+        <button class="pill-btn" data-sort="curSongs">${t('arSortCur', CUR_YEAR)}</button>
       </div>
       <div class="table-wrap" id="artistWrap"></div>
     </div>
@@ -477,7 +729,7 @@ function drawArtists(arr, sortKey){
   const sorted = [...arr].sort((a,b)=> b[sortKey]-a[sortKey]).slice(0,40);
   const cellStyle = (key)=> key===sortKey ? 'font-weight:700;color:var(--red);' : '';
   document.getElementById('artistWrap').innerHTML = `
-    <table><thead><tr><th>#</th><th>Artiest</th><th>Nummers (totaal)</th><th>Jaargangen actief</th><th>In ${CUR_YEAR}</th></tr></thead>
+    <table><thead><tr><th>#</th><th>${t('thArtist')}</th><th>${t('arThSongs')}</th><th>${t('arThYears')}</th><th>${t('arThCur', CUR_YEAR)}</th></tr></thead>
       <tbody>${sorted.map((r,i)=> `<tr><td class="rank">${i+1}</td><td class="artist-name">${esc(r.name)}</td><td class="mono" style="${cellStyle('songCount')}">${r.songCount}</td><td class="mono" style="${cellStyle('yearCount')}">${r.yearCount}</td><td class="mono" style="${cellStyle('curSongs')}">${r.curSongs}</td></tr>`).join('')}</tbody>
     </table>`;
 }
@@ -491,20 +743,20 @@ function renderDecennia(){
   const panel = document.getElementById('panel-decennia');
   panel.innerHTML = `
     <div class="section-head">
-      <span class="kicker">Muziekgeschiedenis</span>
-      <h2>Decennium &amp; jaartallen verdeling</h2>
-      <p>Uit welk decennium of jaartal komen de nummers in de SNOB 2000, gebaseerd op releasejaar. Klik op een decennium voor een uitsplitsing naar de jaartallen.</p>
+      <span class="kicker">${t('dcKicker')}</span>
+      <h2>${t('dcTitle')}</h2>
+      <p>${t('dcIntro')}</p>
     </div>
     <div class="card">
       <div class="controls">
-        <label class="mono" style="font-size:12px;color:#8a8578;">VERDELING PER</label>
+        <label class="mono" style="font-size:12px;color:#8a8578;">${t('dcGroupBy')}</label>
         <select id="decadeGranularitySelect">
-          <option value="decade">Decennium</option>
-          <option value="year">Jaartal</option>
+          <option value="decade">${t('dcDecade')}</option>
+          <option value="year">${t('dcYear')}</option>
         </select>
-        <label class="mono" style="font-size:12px;color:#8a8578;margin-left:14px;">JAARGANG</label>
+        <label class="mono" style="font-size:12px;color:#8a8578;margin-left:14px;">${t('labelEdition')}</label>
         <select id="decadeYearSelect">
-          <option value="all">Alle jaargangen (${SONGS.length})</option>
+          <option value="all">${t('dcAllEditions', SONGS.length)}</option>
           ${[...YEARS].reverse().map(y=> `<option value="${y}">${y}</option>`).join('')}
         </select>
       </div>
@@ -562,11 +814,11 @@ function drawDecades(){
     counts = decades.map(d=> buckets.get(d));
   }
 
-  document.getElementById('unknownNote').textContent = `${unknown} nummer(s) zonder bekend releasejaar niet meegeteld (${(unknown/pool.length*100).toFixed(0)}% van ${pool.length}).`;
+  document.getElementById('unknownNote').textContent = t('dcUnknown', unknown, (unknown/pool.length*100).toFixed(0), pool.length);
 
   const breadcrumb = document.getElementById('decadeBreadcrumb');
   if(drillable && decadeDrill!==null){
-    breadcrumb.innerHTML = `<button class="pill-btn" id="backToDecades" style="margin-bottom:14px;">← Terug naar decennia (jaren ${decadeDrill}s)</button>`;
+    breadcrumb.innerHTML = `<button class="pill-btn" id="backToDecades" style="margin-bottom:14px;">${t('dcBack', decadeDrill)}</button>`;
     document.getElementById('backToDecades').addEventListener('click', ()=>{ decadeDrill = null; drawDecades(); });
   } else {
     breadcrumb.innerHTML = '';
@@ -575,8 +827,9 @@ function drawDecades(){
   if(decadeChartObj) decadeChartObj.destroy();
   decadeChartObj = new Chart(document.getElementById('decadeChart'), {
     type:'bar',
-    data:{ labels, datasets:[{ label:'Nummers', data:counts, backgroundColor:'#c80000', borderRadius:4, maxBarThickness:46 }]},
+    data:{ labels, datasets:[{ label:t('dcSongs'), data:counts, backgroundColor:'#c80000', borderRadius:4, maxBarThickness:46 }]},
     options:{
+      locale:t('locale'),
       aspectRatio:3,
       plugins:{legend:{display:false}}, scales:{ y:{grid:{color:'#eee6da'}}, x:{grid:{display:false}} },
       onClick:(evt, elements)=>{
@@ -596,20 +849,20 @@ function renderJaaroverzicht(){
   const panel = document.getElementById('panel-jaaroverzicht');
   panel.innerHTML = `
     <div class="section-head">
-      <span class="kicker">Terug in de tijd</span>
-      <h2>Jaar-voor-jaar</h2>
-      <p>Blader door de volledige lijst van elke jaargang, met vergelijking ten opzichte van het jaar ervoor.</p>
+      <span class="kicker">${t('joKicker')}</span>
+      <h2>${t('joTitle')}</h2>
+      <p>${t('joIntro')}</p>
     </div>
     <div class="controls">
-      <label class="mono" style="font-size:12px;color:#8a8578;">JAARGANG</label>
+      <label class="mono" style="font-size:12px;color:#8a8578;">${t('labelEdition')}</label>
       <select id="ySel">${[...YEARS].reverse().map(y=> `<option value="${y}" ${y===CUR_YEAR?'selected':''}>${y}</option>`).join('')}</select>
-      <label class="mono" style="font-size:12px;color:#8a8578;margin-left:14px;">TOON</label>
+      <label class="mono" style="font-size:12px;color:#8a8578;margin-left:14px;">${t('joShow')}</label>
       <select id="nSel">
         <option value="10" selected>Top 10</option>
         <option value="25">Top 25</option>
         <option value="50">Top 50</option>
         <option value="100">Top 100</option>
-        <option value="2000">Volledig</option>
+        <option value="2000">${t('joFull')}</option>
       </select>
     </div>
     <div class="card">
@@ -626,7 +879,7 @@ function drawYearOverview(){
   const hasPrev = YEARS.includes(y-1);
   const ranked = SONGS.filter(s=> isNum(posIn(s,y))).sort((a,b)=> posIn(a,y)-posIn(b,y)).slice(0,n);
   document.getElementById('yearWrap').innerHTML = `
-    <table><thead><tr><th>#${y}</th><th>Artiest</th><th>Titel</th><th>Jaar</th><th>${hasPrev? y-1 : ''}</th><th></th></tr></thead>
+    <table><thead><tr><th>#${y}</th><th>${t('thArtist')}</th><th>${t('thTitle')}</th><th>${t('thYear')}</th><th>${hasPrev? y-1 : ''}</th><th></th></tr></thead>
       <tbody>${ranked.map(s=>{
         const pos = posIn(s,y);
         let moveHtml = '';
@@ -637,10 +890,10 @@ function drawYearOverview(){
             const d = prevPos-pos;
             const cls = d>0?'move-up':(d<0?'move-down':'move-flat');
             const arrow = d>0?'▲':(d<0?'▼':'—');
-            moveHtml = `<span class="${cls}">${arrow} ${Math.abs(d)}</span> <span class="mono" style="color:#a19c8e;">(was #${prevPos})</span>`;
-          } else if(prevCode==='T'){ moveHtml = `<span class="move-new" title="Verwijderd wegens Top 2000">EX-T</span>`; }
-          else if(prevCode==='K'){ moveHtml = `<span class="move-new" title="Stond dat jaar in de Keuzelijst voor de Top 2000">KEUZELIJST</span>`; }
-          else { moveHtml = `<span class="move-new">NIEUW</span>`; }
+            moveHtml = `<span class="${cls}">${arrow} ${Math.abs(d)}</span> <span class="mono" style="color:#a19c8e;">(${t('was', prevPos)})</span>`;
+          } else if(prevCode==='T'){ moveHtml = `<span class="move-new" title="${esc(t('joExTTitle'))}">EX-T</span>`; }
+          else if(prevCode==='K'){ moveHtml = `<span class="move-new" title="${esc(t('joShortlistTitle'))}">${t('joShortlist')}</span>`; }
+          else { moveHtml = `<span class="move-new">${t('joNew')}</span>`; }
         }
         return `<tr><td class="rank">${pos}</td><td class="artist-name">${esc(s.a)}</td><td class="title-name">${esc(s.t)}</td><td class="mono">${s.y??'—'}</td><td>${moveHtml}</td>${addBtnHtml(s.id)}</tr>`;
       }).join('')}</tbody>
@@ -658,5 +911,5 @@ const RENDERERS = {
   decennia: renderDecennia,
   jaaroverzicht: renderJaaroverzicht,
 };
+applyStaticText();
 activate('overzicht');
-

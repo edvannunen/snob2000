@@ -54,6 +54,18 @@
     text-shadow:0 1px 4px rgba(0,0,0,.6);
   }
 
+  .lang-switch{
+    position:absolute; top:16px; right:clamp(16px,4vw,32px); z-index:3; display:flex;
+    border:1px solid rgba(255,255,255,.25); border-radius:4px; overflow:hidden;
+  }
+  .lang-switch button{
+    background:rgba(12,12,13,.55); border:none; color:#a9a6a0; font-family:'IBM Plex Mono',monospace;
+    font-size:12px; letter-spacing:1px; padding:6px 10px; cursor:pointer; transition:.15s;
+  }
+  .lang-switch button + button{ border-left:1px solid rgba(255,255,255,.25); }
+  .lang-switch button:hover{ color:#fff; }
+  .lang-switch button.active{ background:var(--red); color:#fff; }
+
   /* ---------- NAV ---------- */
   nav{
     position:sticky; top:0; z-index:50; background:var(--ink); border-bottom:1px solid rgba(255,255,255,.08);
