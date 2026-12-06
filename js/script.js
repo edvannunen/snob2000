@@ -3,7 +3,26 @@ const DATA = SNOB_DATA;
 const YEARS = DATA.years;
 const SONGS = DATA.songs;
 const CUR_YEAR = YEARS[YEARS.length-1]; // 2025
-const PALETTE = ['#c80000','#0c0c0d','#dd3d25','#52011c','#1e7d3c','#5b7fa6','#a9762c'];
+const PALETTE = ['#c80000','#0c0c0d','#1e7d3c','#5b7fa6','#a9762c','#7b3fa0','#e07b00','#0e8a8a','#d4569b','#9b958a'];
+// Compare chart: Paul Tol's "muted" scheme (built to stay distinguishable with colour blindness),
+// plus a different point shape per song so colour is never the only clue.
+const CMP_COLORS = ['#332288','#CC6677','#117733','#882255','#44AA99','#DDCC77','#AA4499','#999933','#88CCEE','#6b6b6b'];
+const CMP_SHAPES = [
+  {style:'circle',    rot:0,   svg:'<circle cx="6" cy="6" r="4.5"/>'},
+  {style:'triangle',  rot:0,   svg:'<polygon points="6,1 11,10.5 1,10.5"/>'},
+  {style:'rect',      rot:0,   svg:'<rect x="1.8" y="1.8" width="8.4" height="8.4"/>'},
+  {style:'rectRot',   rot:0,   svg:'<polygon points="6,0.5 11.5,6 6,11.5 0.5,6"/>'},
+  {style:'crossRot',  rot:0,   svg:'<path d="M2 2L10 10M10 2L2 10" stroke-width="2.4" fill="none"/>'},
+  {style:'triangle',  rot:180, svg:'<polygon points="6,11 11,1.5 1,1.5"/>'},
+  {style:'star',      rot:0,   svg:'<path d="M6 0.5V11.5M0.5 6H11.5M2.1 2.1L9.9 9.9M9.9 2.1L2.1 9.9" stroke-width="1.8" fill="none"/>'},
+  {style:'cross',     rot:0,   svg:'<path d="M6 0.5V11.5M0.5 6H11.5" stroke-width="2.6" fill="none"/>'},
+  {style:'triangle',  rot:90,  svg:'<polygon points="11,6 1.5,1 1.5,11"/>'},
+  {style:'triangle',  rot:270, svg:'<polygon points="1,6 10.5,1 10.5,11"/>'},
+];
+const cmpColor = (i)=> CMP_COLORS[i % CMP_COLORS.length];
+const cmpShape = (i)=> CMP_SHAPES[i % CMP_SHAPES.length];
+const shapeSvg = (i)=> `<svg viewBox="0 0 12 12" width="12" height="12" fill="${cmpColor(i)}" stroke="${cmpColor(i)}">${cmpShape(i).svg}</svg>`;
+const MAX_COMPARE = 10;
 
 /* ============ I18N ============ */
 // Artist names and song titles come straight from the data and are never translated.
@@ -51,14 +70,20 @@ const STRINGS = {
 
     // zoeken
     zkKicker:'Zoek & vergelijk', zkTitle:'Zoek & vergelijk',
-    zkIntro:'Zoek een nummer of artiest op en volg het noteringsverloop door de jaren heen. Voeg tot 6 nummers toe om te vergelijken.',
+    zkIntro:'Zoek een nummer of artiest op en volg het noteringsverloop door de jaren heen. Voeg tot 10 nummers toe om te vergelijken, of kies een artiest om in één keer zijn nummers toe te voegen.',
     zkPlaceholder:'Zoek op artiest of titel…',
     zkEmpty:'Nog niets geselecteerd — typ hierboven om te zoeken.',
     zkCurrent:(p,y)=> `huidig: #${p} (${y})`,
     zkNotRecent:'niet in recente lijst',
     zkNoResults:'Geen resultaten',
     toastAlready:(t)=> `${t} staat al in de 'Zoek & Vergelijk' vergelijking.`,
-    toastFull:(t)=> `${t} niet toegevoegd. De 'Zoek & Vergelijk' pagina heeft al het maximaal aantal van zes nummers.`,
+    toastFull:(t)=> `${t} niet toegevoegd. De 'Zoek & Vergelijk' pagina heeft al het maximaal aantal van tien nummers.`,
+    zkArtistRow:(n)=> n===1? 'alle nummers (1 nummer)' : `alle nummers (${n} nummers)`,
+    zkArtistRowCapped:(n,m)=> `beste ${m} van ${n} nummers`,
+    toastArtistAdded:(a,n)=> `${n} nummer${n===1?'':'s'} van ${a} toegevoegd.`,
+    toastArtistPartial:(a,n,skipped)=> `${n} nummer${n===1?'':'s'} van ${a} toegevoegd; ${skipped} niet, want het maximum is tien.`,
+    toastArtistNone:(a)=> `Geen nummers van ${a} toegevoegd: ze staan er al, of het maximum van tien is bereikt.`,
+    zkClear:'Alles wissen',
     toastAdded:(t)=> `${t} is toegevoegd aan de 'Zoek & Vergelijk' pagina.`,
     axisPosition:'Positie (1 = hoogst)',
 
@@ -149,14 +174,20 @@ const STRINGS = {
 
     // zoeken
     zkKicker:'Search & compare', zkTitle:'Search & compare',
-    zkIntro:'Look up a song or artist and follow its chart history over the years. Add up to 6 songs to compare.',
+    zkIntro:'Look up a song or artist and follow its chart history over the years. Add up to 10 songs to compare, or pick an artist to add their songs in one go.',
     zkPlaceholder:'Search by artist or title…',
     zkEmpty:'Nothing selected yet — type above to search.',
     zkCurrent:(p,y)=> `current: #${p} (${y})`,
     zkNotRecent:'not in a recent list',
     zkNoResults:'No results',
     toastAlready:(t)=> `${t} is already in the 'Search & Compare' comparison.`,
-    toastFull:(t)=> `${t} not added. The 'Search & Compare' page already holds the maximum of six songs.`,
+    toastFull:(t)=> `${t} not added. The 'Search & Compare' page already holds the maximum of ten songs.`,
+    zkArtistRow:(n)=> n===1? 'all songs (1 song)' : `all songs (${n} songs)`,
+    zkArtistRowCapped:(n,m)=> `best ${m} of ${n} songs`,
+    toastArtistAdded:(a,n)=> `Added ${n} song${n===1?'':'s'} by ${a}.`,
+    toastArtistPartial:(a,n,skipped)=> `Added ${n} song${n===1?'':'s'} by ${a}; ${skipped} left out because the maximum is ten.`,
+    toastArtistNone:(a)=> `No songs by ${a} added: they're already in, or the maximum of ten is reached.`,
+    zkClear:'Clear all',
     toastAdded:(t)=> `${t} has been added to the 'Search & Compare' page.`,
     axisPosition:'Position (1 = highest)',
 
@@ -482,19 +513,26 @@ function renderZoeken(){
     const q = input.value.trim().toLowerCase();
     if(q.length < 2){ results.classList.remove('show'); return; }
     const matches = SONGS.filter(s=> (s.a+' '+s.t).toLowerCase().includes(q)).slice(0,30);
-    results.innerHTML = matches.map(s=>{
+    const artists = [...new Set(SONGS.filter(s=> s.a.toLowerCase().includes(q)).map(s=> s.a))].slice(0,3);
+    const artistRows = artists.map(a=>{
+      const n = songsByArtist(a).length;
+      return `<div class="artist-row" data-artist="${esc(a)}"><strong>${esc(a)}</strong><small>${n>MAX_COMPARE? t('zkArtistRowCapped', n, MAX_COMPARE) : t('zkArtistRow', n)}</small></div>`;
+    }).join('');
+    const songRows = matches.map(s=>{
       const cr = currentRank(s);
       return `<div data-id="${s.id}"><strong>${esc(s.a)}</strong> — ${esc(s.t)}<small>${cr? t('zkCurrent', cr.pos, cr.year) : t('zkNotRecent')}</small></div>`;
-    }).join('') || `<div style="color:#a19c8e;">${t('zkNoResults')}</div>`;
+    }).join('');
+    results.innerHTML = (artistRows + songRows) || `<div style="color:#a19c8e;">${t('zkNoResults')}</div>`;
     results.classList.add('show');
   });
   document.addEventListener('click', (e)=>{
     if(!results.contains(e.target) && e.target!==input) results.classList.remove('show');
   });
   results.addEventListener('click', (e)=>{
-    const row = e.target.closest('[data-id]');
+    const row = e.target.closest('[data-id],[data-artist]');
     if(!row) return;
-    addCompare(parseInt(row.dataset.id));
+    if(row.dataset.artist) addArtistCompare(row.dataset.artist);
+    else addCompare(parseInt(row.dataset.id));
     input.value=''; results.classList.remove('show');
   });
 
@@ -506,13 +544,28 @@ function addCompare(id){
     showToast(t('toastAlready', s.t));
     return;
   }
-  if(compareList.length>=6){
+  if(compareList.length>=MAX_COMPARE){
     showToast(t('toastFull', s.t));
     return;
   }
   compareList.push(id);
   renderChips(); renderCompareChart();
   showToast(t('toastAdded', s.t));
+}
+// Songs by one artist, best first: songs in the latest list by position, then the rest by best-ever position.
+function songsByArtist(a){
+  const key = (s)=> posIn(s, CUR_YEAR) ?? 100000 + Math.min(...YEARS.map(y=> posIn(s,y) ?? 99999));
+  return SONGS.filter(s=> s.a===a).sort((x,y)=> key(x) - key(y));
+}
+function addArtistCompare(a){
+  const fresh = songsByArtist(a).filter(s=> !compareList.includes(s.id));
+  const room = Math.max(0, MAX_COMPARE - compareList.length);
+  const added = fresh.slice(0, room);
+  if(added.length===0){ showToast(t('toastArtistNone', a)); return; }
+  added.forEach(s=> compareList.push(s.id));
+  renderChips(); renderCompareChart();
+  const skipped = fresh.length - added.length;
+  showToast(skipped? t('toastArtistPartial', a, added.length, skipped) : t('toastArtistAdded', a, added.length));
 }
 function removeCompare(id){
   compareList = compareList.filter(x=>x!==id);
@@ -523,11 +576,26 @@ function renderChips(){
   if(!chips) return;
   chips.innerHTML = compareList.map((id,i)=>{
     const s = SONGS.find(x=>x.id===id);
-    return `<div class="chip"><span class="swatch" style="background:${PALETTE[i%PALETTE.length]}"></span>${esc(s.a)} — ${esc(s.t)}<button data-id="${id}">✕</button></div>`;
-  }).join('');
-  chips.querySelectorAll('button').forEach(b=> b.addEventListener('click', ()=> removeCompare(parseInt(b.dataset.id))));
+    return `<div class="chip" data-idx="${i}"><span class="swatch">${shapeSvg(i)}</span>${esc(s.a)} — ${esc(s.t)}<button data-id="${id}">✕</button></div>`;
+  }).join('') + (compareList.length>1? `<button class="chip-clear" type="button">${t('zkClear')}</button>` : '');
+  chips.querySelectorAll('.chip button').forEach(b=> b.addEventListener('click', ()=> removeCompare(parseInt(b.dataset.id))));
+  chips.querySelectorAll('.chip').forEach(c=>{
+    c.addEventListener('mouseenter', ()=> highlightCompare(parseInt(c.dataset.idx)));
+    c.addEventListener('mouseleave', ()=> highlightCompare(null));
+  });
+  const clear = chips.querySelector('.chip-clear');
+  if(clear) clear.addEventListener('click', ()=>{ compareList=[]; renderChips(); renderCompareChart(); });
 }
 let compareChartObj = null;
+// Fade every line except the hovered one, so 10 lines stay readable.
+function highlightCompare(idx){
+  if(!compareChartObj) return;
+  // Colours are scriptable (see renderCompareChart) and read $highlight, so lines and dots both fade.
+  compareChartObj.$highlight = idx;
+  compareChartObj.update('none');
+  document.querySelectorAll('#chips .chip').forEach(ch=>
+    ch.classList.toggle('dim', idx!==null && parseInt(ch.dataset.idx)!==idx));
+}
 function renderCompareChart(){
   const canvas = document.getElementById('compareChart');
   const empty = document.getElementById('compareEmpty');
@@ -539,8 +607,14 @@ function renderCompareChart(){
   const datasets = compareList.map((id,i)=>{
     const s = SONGS.find(x=>x.id===id);
     const data = YEARS.map(y=>{ const p = posIn(s,y); return p===null? null : p; });
-    return { label: `${s.a} — ${s.t}`, data, borderColor:PALETTE[i%PALETTE.length], backgroundColor:PALETTE[i%PALETTE.length],
-      spanGaps:false, tension:.25, pointRadius:4, pointHoverRadius:6, borderWidth:2.5 };
+    const sh = cmpShape(i);
+    // Functions, not fixed values: Chart.js caches fixed point colours, so dots would not fade on highlight.
+    const col = (ctx)=>{ const hl = ctx.chart.$highlight ?? null; return (hl===null || hl===i)? cmpColor(i) : cmpColor(i)+'26'; };
+    return { label: `${s.a} — ${s.t}`, data,
+      borderColor:col, backgroundColor:col, pointBackgroundColor:col, pointBorderColor:col, pointHoverBackgroundColor:col, pointHoverBorderColor:col,
+      borderWidth:(ctx)=> ctx.chart.$highlight===i? 3.5 : 2.5,
+      pointStyle:sh.style, pointRotation:sh.rot, pointBorderWidth:2,
+      spanGaps:false, tension:.25, pointRadius:5, pointHoverRadius:7 };
   });
   compareChartObj = new Chart(canvas, {
     type:'line',
@@ -548,7 +622,8 @@ function renderCompareChart(){
     options:{
       locale:t('locale'),
       scales:{ y:{ reverse:true, title:{display:true,text:t('axisPosition')}, grid:{color:'#eee6da'} }, x:{grid:{display:false}} },
-      plugins:{ legend:{ position:'bottom', labels:{boxWidth:10, font:{size:11}} },
+      onHover:(e, els)=> highlightCompare(els.length? els[0].datasetIndex : null),
+      plugins:{ legend:{ display:false },
         tooltip:{ callbacks:{ label:(ctx)=> ctx.dataset.label + ': #' + (ctx.raw ?? '—') } } }
     }
   });

@@ -185,7 +185,12 @@
     border-radius:20px; font-size:12.5px;
   }
   .chip button{ background:rgba(255,255,255,.15); border:none; color:#fff; border-radius:50%; width:18px; height:18px; cursor:pointer; font-size:11px; line-height:1;}
-  .chip .swatch{width:9px;height:9px;border-radius:50%;}
+  .chip .swatch{width:18px;height:18px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;flex:none;}
+  .chip{transition:opacity .15s;}
+  .chip.dim{opacity:.35;}
+  .chip-clear{ background:none; border:1px solid var(--line); color:#8a8578; border-radius:20px; padding:6px 12px; font-size:12.5px; cursor:pointer;}
+  .chip-clear:hover{ color:var(--ink); border-color:var(--ink);}
+  .search-results div.artist-row{ background:var(--paper-dim);}
   .empty-hint{ color:#a19c8e; font-size:13.5px; padding:30px 10px; text-align:center; font-family:'IBM Plex Mono',monospace;}
 
   canvas{max-width:100%;}
