@@ -443,10 +443,10 @@ const TABS = [
 // Main navigation: groups with more than one tab get a second row of sub-tabs.
 const TAB_GROUPS = [
   {id:'overzicht', tabs:['overzicht']},
+  {id:'achtergrond', key:'grpAchtergrond', tabs:['genres','zang','herkomst','decennia']},
   {id:'lijst', key:'grpLijst', tabs:['halloffame','stijgers','nieuw','verlaters','jaaroverzicht']},
   {id:'zoeken', tabs:['zoeken'], shortKey:'grpZoekenShort'},
   {id:'artiesten', tabs:['artiesten']},
-  {id:'achtergrond', key:'grpAchtergrond', tabs:['genres','zang','herkomst','decennia']},
 ];
 const groupOf = (tabId)=> TAB_GROUPS.find(g=> g.tabs.includes(tabId));
 const groupLabel = (g)=> g.key? t(g.key) : t(TABS.find(x=> x.id===g.tabs[0]).key);
@@ -649,7 +649,7 @@ function renderOverzicht(){
 
     <div class="card">
       <h3>${t('turnoverTitle')} <span class="tag">${t('turnoverTag')}</span></h3>
-      <canvas id="turnoverChart" height="90"></canvas>
+      <div style="position:relative;height:clamp(240px,30vw,340px);"><canvas id="turnoverChart"></canvas></div>
       <p class="card-note" style="margin:12px 0 0;">${t('nwSummary', CUR_YEAR, newThisYear, returnersPerYear().at(-1))}</p>
       <button type="button" class="card-more" data-goto="nieuw">${t('nwHomeAll')}</button>
     </div>
@@ -982,7 +982,7 @@ function drawTurnoverChart(){
       { label:t('nwLegNew'), data:newcomersPerYear(), backgroundColor:'#c80000', maxBarThickness:38 },
       { label:t('nwLegBack'), data:returnersPerYear(), backgroundColor:'#d8cfc0', maxBarThickness:38 }
     ]},
-    options:{ locale:t('locale'),
+    options:{ maintainAspectRatio:false, locale:t('locale'),
       plugins:{ legend:{display:true, position:'bottom', labels:{boxWidth:12, font:{size:12}}},
         tooltip:{ mode:'index', intersect:false, callbacks:{ footer:(items)=> `${t('nwInTotal')}: ${items.reduce((a,i)=> a+i.raw, 0)}` } } },
       scales:{ y:{ stacked:true, grid:{color:'#eee6da'} }, x:{ stacked:true, grid:{display:false} } } }
