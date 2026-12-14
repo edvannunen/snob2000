@@ -659,7 +659,7 @@ function renderOverzicht(){
       ${topReleaseYear ? kpiTile('decennia', `<div class="num">${topReleaseYear.year}</div><div class="label">${t('kpiTopRelease')}</div><div class="sub">${t('nSongs', fmtNum(topReleaseYear.count))}</div>`) : ''}
     </div>
 
-    <div class="card">
+    <div class="card has-icon"><img class="card-icon" src="assets/icon-verloop.png" alt="">
       <h3>${t('turnoverTitle')} <span class="tag">${t('turnoverTag')}</span></h3>
       <div style="position:relative;height:clamp(240px,30vw,340px);"><canvas id="turnoverChart"></canvas></div>
       <p class="card-note" style="margin:12px 0 0;">${t('nwSummary', CUR_YEAR, newThisYear, returnersPerYear().at(-1))}</p>
@@ -667,7 +667,7 @@ function renderOverzicht(){
     </div>
 
     <div class="grid-2">
-      <div class="card">
+      <div class="card has-icon"><img class="card-icon" src="assets/icon-hof.png" alt="">
         <h3>${t('tabHallOfFame')} <span class="tag">${t('hofHomeTag', all14.length, YEARS.length)}</span></h3>
         <table class="hof-home">
           <tbody>
@@ -677,7 +677,7 @@ function renderOverzicht(){
         </table>
         <button type="button" class="card-more" data-goto="halloffame">${t('hofHomeAll', all14.length)}</button>
       </div>
-      <div class="card">
+      <div class="card has-icon"><img class="card-icon" src="assets/icon-top10.png" alt="">
         <h3>${t('top5Title')} <span class="tag">${CUR_YEAR}</span></h3>
         <table>
           <tbody>
@@ -689,7 +689,7 @@ function renderOverzicht(){
     </div>
 
     <div class="grid-2">
-      <div class="card">
+      <div class="card has-icon"><img class="card-icon" src="assets/icon-debuut.png" alt="">
         <h3>${t('bestDebutTitle')}</h3>
         ${bestDebut ? `
           <div style="padding:10px 0;">
@@ -701,7 +701,7 @@ function renderOverzicht(){
           <p style="font-size:12.5px;color:#8a8578;margin-top:8px;">${t('bestDebutNote', YEARS[0])}</p>
         ` : ''}
       </div>
-      <div class="card">
+      <div class="card has-icon"><img class="card-icon" src="assets/icon-stijger.png" alt="">
         <h3>${t('biggestRiserTitle', CUR_YEAR)}</h3>
         ${biggestRiser ? `
           <div style="padding:10px 0;">
@@ -742,7 +742,7 @@ function renderZoeken(){
   panel.innerHTML = `
     <div class="section-head">
       <span class="kicker">${t('zkKicker')}</span>
-      <h2>${t('zkTitle')}</h2>
+      <h2 class="h2-icon">${t('zkTitle')} ${headIcon('zoeken','')}</h2>
       <p>${t('zkIntro')}</p>
     </div>
     <div class="card">
@@ -910,7 +910,7 @@ function winnersCard(){
   const wins = YEARS.map(y=> ({y, s: SONGS.find(s=> posIn(s,y)===1)})).filter(w=> w.s);
   if(!wins.length) return '';
   return `
-    <div class="card">
+    <div class="card has-icon"><img class="card-icon" src="assets/icon-top10.png" alt="">
       <h3>${t('hofWinTitle', YEARS[0], CUR_YEAR)}</h3>
       <div class="win-grid">${wins.map(({y,s})=> `
         <div class="win-tile${y===CUR_YEAR?' win-cur':''}">
@@ -933,7 +933,7 @@ function renderHallOfFame(){
       <p>${t('hofIntro', YEARS.length)}</p>
     </div>
     ${winnersCard()}
-    <div class="card">
+    <div class="card has-icon"><img class="card-icon" src="assets/icon-hof.png" alt="">
       <h3>${t('hofCardTitle', YEARS.length)} <span class="tag">${t('nSongs', all14.length)}</span></h3>
       <div class="table-wrap hof-wrap">
         <table>
@@ -965,8 +965,8 @@ function renderStijgers(){
       <select id="yearSelect">${[...selectableYears].reverse().map(y=> `<option value="${y}" ${y===CUR_YEAR?'selected':''}>${y}</option>`).join('')}</select>
     </div>
     <div class="grid-2">
-      <div class="card"><h3>${t('stRisers')}</h3><div class="table-wrap" id="risersWrap"></div></div>
-      <div class="card"><h3>${t('stFallers')}</h3><div class="table-wrap" id="fallersWrap"></div></div>
+      <div class="card has-icon"><img class="card-icon" src="assets/icon-stijger.png" alt=""><h3>${t('stRisers')}</h3><div class="table-wrap" id="risersWrap"></div></div>
+      <div class="card has-icon"><img class="card-icon" src="assets/icon-daler.png" alt=""><h3>${t('stFallers')}</h3><div class="table-wrap" id="fallersWrap"></div></div>
     </div>
   `;
   document.getElementById('yearSelect').addEventListener('change', drawStijgers);
@@ -1043,12 +1043,12 @@ function renderNieuw(){
       <label class="mono" style="font-size:12px;color:#8a8578;">${t('labelEdition')}</label>
       <select id="yearSelectNew">${[...selectableYears].reverse().map(y=> `<option value="${y}" ${y===CUR_YEAR?'selected':''}>${y}</option>`).join('')}</select>
     </div>
-    <div class="card">
+    <div class="card has-icon"><img class="card-icon" src="assets/icon-debuut.png" alt="">
       <h3>${t('nwCardTitle')} <span class="tag" id="newCount"></span></h3>
       <p class="card-note" id="turnoverSummary"></p>
       <div class="table-wrap" id="newcomersWrap"></div>
     </div>
-    <div class="card">
+    <div class="card has-icon"><img class="card-icon" src="assets/icon-debuut.png" alt="">
       <h3>${t('nwTopTitle')} <span class="tag">${t('nwTopTag')}</span></h3>
       <div class="table-wrap">
         <table><thead><tr><th>${t('thPosition')}</th><th>${t('thArtist')}</th><th>${t('thTitle')}</th><th>${t('thEdition')}</th><th></th></tr></thead>
@@ -1118,7 +1118,7 @@ function winnersTop2000Card(){
   if(!rows.length) return '';
   const ty = SNOB_TOP2000_YEARS;
   return `
-    <div class="card">
+    <div class="card has-icon"><img class="card-icon" src="assets/icon-hof.png" alt="">
       <h3>${t('vwTitle')} <span class="tag">${t('vwTag', rows.length, winners.length)}</span></h3>
       <p class="card-note">${t('vwNote')}</p>
       <div class="table-wrap" style="max-height:none;">
@@ -1143,7 +1143,7 @@ function renderVerlaters(){
       <h2>${t('vlTitle')}</h2>
       <p>${t('vlIntro')}</p>
     </div>
-    <div class="card">
+    <div class="card has-icon"><img class="card-icon" src="assets/icon-verloop.png" alt="">
       <h3>${t('vlChartTitle')} <span class="tag">${t('vlChartTag')}</span></h3>
       <div style="position:relative;height:clamp(240px,30vw,340px);"><canvas id="leaversChart"></canvas></div>
     </div>
@@ -1152,12 +1152,12 @@ function renderVerlaters(){
       <label class="mono" style="font-size:12px;color:#8a8578;">${t('labelEdition')}</label>
       <select id="yearSelectLeave">${[...years].reverse().map(y=> `<option value="${y}" ${y===CUR_YEAR?'selected':''}>${y}</option>`).join('')}</select>
     </div>
-    <div class="card">
+    <div class="card has-icon"><img class="card-icon" src="assets/icon-verlater.png" alt="">
       <h3>${t('vlCardTitle')} <span class="tag" id="leaveCount"></span></h3>
       <p class="card-note">${t('vlTopNote')}</p>
       <div class="table-wrap" id="leaversWrap"></div>
     </div>
-    <div class="card">
+    <div class="card has-icon"><img class="card-icon" src="assets/icon-verlater.png" alt="">
       <h3>${t('vlTopTitle')} <span class="tag">${t('vlTopTag')}</span></h3>
       <p class="card-note">${t('vlTopNote')}</p>
       <div class="table-wrap">
@@ -1204,7 +1204,7 @@ function renderArtiesten(){
   panel.innerHTML = `
     <div class="section-head">
       <span class="kicker">${t('arKicker')}</span>
-      <h2>${t('arTitle')}</h2>
+      <h2 class="h2-icon">${t('arTitle')} ${headIcon('artiesten','')}</h2>
       <p>${t('arIntro')}</p>
     </div>
     <div class="card">

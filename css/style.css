@@ -339,3 +339,8 @@
 .win-year{font-family:'IBM Plex Mono', monospace; font-weight:700; font-size:18px; color:var(--red);}
 .win-tile .artist-name{font-size:14px; line-height:1.3;}
 .win-tile .title-name{font-size:13px; line-height:1.3; margin-top:2px;}
+
+/* Home page: small pictogram top right of a card */
+.card.has-icon{position:relative;}
+.card.has-icon > h3{padding-right:40px;}
+.card-icon{position:absolute; top:18px; right:clamp(14px,3vw,24px); height:28px; width:auto; pointer-events:none;}
