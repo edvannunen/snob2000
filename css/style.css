@@ -324,3 +324,4 @@
   .card-more{ display:inline-block; margin-top:14px; background:none; border:none; padding:0; cursor:pointer; font-family:'IBM Plex Mono',monospace; font-size:12.5px; letter-spacing:.5px; color:var(--red); }
   .card-more:hover{ text-decoration:underline; }
   @media(max-width:640px){ .hof-home .spark-col svg{ width:90px; } }
+.card-note{font-size:12px; color:#8a8578; margin:-6px 0 10px;}
