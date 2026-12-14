@@ -214,6 +214,7 @@ const STRINGS = {
     joKicker:'Terug in de tijd', joTitle:'Alle jaarlijsten',
     joIntro:'Blader door de volledige lijst van elke jaargang, met vergelijking ten opzichte van het jaar ervoor.',
     joShow:'TOON', joFull:'Volledig',
+    joFilter:'ZOEK', joFilterPh:'Artiest of titel…', joFilterCount:(n,y)=> `${n} ${n===1?'nummer':'nummers'} in ${y}`, joNoMatch:(y)=> `Geen nummers gevonden in ${y}.`,
     joExTTitle:'Verwijderd wegens Top 2000',
     joShortlist:'KEUZELIJST', joShortlistTitle:'Stond dat jaar in de Keuzelijst voor de Top 2000',
     joNew:'NIEUW',
@@ -404,6 +405,7 @@ const STRINGS = {
     joKicker:'Back in time', joTitle:'All yearly lists',
     joIntro:'Browse the full list of every edition, compared with the year before.',
     joShow:'SHOW', joFull:'Full list',
+    joFilter:'SEARCH', joFilterPh:'Artist or title…', joFilterCount:(n,y)=> `${n} ${n===1?'song':'songs'} in ${y}`, joNoMatch:(y)=> `No songs found in ${y}.`,
     joExTTitle:'Removed because of the Top 2000',
     joShortlist:'SHORTLIST', joShortlistTitle:'Was on the Top 2000 shortlist that year',
     joNew:'NEW',
@@ -1367,6 +1369,9 @@ function renderJaaroverzicht(){
         <option value="100" selected>Top 100</option>
         <option value="2000">${t('joFull')}</option>
       </select>
+      <label class="mono" for="yFilter" style="font-size:12px;color:#8a8578;margin-left:14px;">${t('joFilter')}</label>
+      <input type="text" id="yFilter" placeholder="${esc(t('joFilterPh'))}" autocomplete="off" style="flex:1 1 220px;max-width:340px;">
+      <span class="mono" id="yFilterCount" style="font-size:12px;color:#8a8578;"></span>
     </div>
     <div class="card">
       <div class="table-wrap" id="yearWrap"></div>
@@ -1374,13 +1379,25 @@ function renderJaaroverzicht(){
   `;
   document.getElementById('ySel').addEventListener('change', drawYearOverview);
   document.getElementById('nSel').addEventListener('change', drawYearOverview);
+  document.getElementById('yFilter').addEventListener('input', drawYearOverview);
   drawYearOverview();
 }
+// Case-, accent- and apostrophe-insensitive text for filtering ("Sinead" finds "Sinéad O’Connor").
+const foldText = (s)=> String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’‘`´]/g,"'").toLowerCase();
 function drawYearOverview(){
   const y = parseInt(document.getElementById('ySel').value);
   const n = parseInt(document.getElementById('nSel').value);
+  const q = foldText(document.getElementById('yFilter').value.trim());
   const hasPrev = YEARS.includes(y-1);
-  const ranked = SONGS.filter(s=> isNum(posIn(s,y))).sort((a,b)=> posIn(a,y)-posIn(b,y)).slice(0,n);
+  let ranked = SONGS.filter(s=> isNum(posIn(s,y))).sort((a,b)=> posIn(a,y)-posIn(b,y));
+  // A search looks through the whole list of that year; without one, show the chosen top N.
+  ranked = q ? ranked.filter(s=> foldText(s.a+' '+s.t).includes(q)) : ranked.slice(0,n);
+  document.getElementById('nSel').disabled = !!q;
+  document.getElementById('yFilterCount').textContent = q ? t('joFilterCount', ranked.length, y) : '';
+  if(q && !ranked.length){
+    document.getElementById('yearWrap').innerHTML = `<div class="empty-hint">${esc(t('joNoMatch', y))}</div>`;
+    return;
+  }
   document.getElementById('yearWrap').innerHTML = `
     <table><thead><tr><th>#${y}</th><th>${t('thArtist')}</th><th>${t('thTitle')}</th><th>${t('thYear')}</th><th>${hasPrev? y-1 : ''}</th><th></th></tr></thead>
       <tbody>${ranked.map(s=>{
