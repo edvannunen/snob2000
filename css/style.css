@@ -93,6 +93,9 @@
     text-transform:uppercase; margin-bottom:8px; display:block;
   }
   .section-head h2{ font-size:clamp(26px,4vw,38px); }
+  .section-head h2.h2-icon{ display:flex; align-items:center; gap:14px; }
+  .head-icon{ width:auto; height:1.3em; color:var(--red); flex:none; }
+  svg.head-icon{ width:1.3em; }
   .section-head p{ color:#5a564e; max-width:860px; margin-top:10px; line-height:1.55; font-size:14.5px;}
 
   /* ---------- KPI CARDS ---------- */

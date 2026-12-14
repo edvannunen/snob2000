@@ -1247,7 +1247,7 @@ function renderDecennia(){
   panel.innerHTML = `
     <div class="section-head">
       <span class="kicker">${t('dcKicker')}</span>
-      <h2>${t('dcTitle')}</h2>
+      <h2 class="h2-icon">${t('dcTitle')} ${headIcon('jaartallen','')}</h2>
       <p>${t('dcIntro')}</p>
     </div>
     <div class="card">
@@ -1531,6 +1531,17 @@ function sparkSvg(values, color){
   const pts = values.map((v,i)=> `${(i/(values.length-1)*w).toFixed(1)},${(h-2-(v-min)/span*(h-4)).toFixed(1)}`).join(' ');
   return `<svg class="spark" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round"/></svg>`;
 }
+// Heading pictograms (assets/icon-*.png, red on transparent).
+const headIcon = (name, alt)=> `<img class="head-icon" src="assets/icon-${name}.png" alt="${alt}">`;
+// "Devil horns" hand, flat in the dashboard red; white lines separate the folded fingers and thumb.
+const ROCK_HORNS_SVG = `<svg class="head-icon" viewBox="0 0 64 64" role="img" aria-label="rock"><g fill="currentColor" stroke="var(--paper)" stroke-width="2.2" stroke-linejoin="round">
+  <rect x="15" y="4" width="10" height="34" rx="5" transform="rotate(-10 20 38)"/>
+  <rect x="39" y="8" width="9" height="30" rx="4.5" transform="rotate(10 43.5 38)"/>
+  <rect x="16" y="28" width="32" height="26" rx="9"/>
+  <rect x="24" y="24" width="9" height="13" rx="4.5"/>
+  <rect x="32" y="25" width="8.5" height="12" rx="4.25"/>
+  <rect x="9" y="35" width="28" height="10" rx="5" transform="rotate(-12 23 40)"/>
+  <rect x="21" y="52" width="22" height="10" rx="3"/></g></svg>`;
 function renderGenres(){
   const panel = document.getElementById('panel-genres');
   if(typeof SNOB_GENRES==='undefined'){ panel.innerHTML = `<div class="card empty-hint">${t('gnNoData')}</div>`; return; }
@@ -1567,7 +1578,7 @@ function renderGenres(){
   panel.innerHTML = `
     <div class="section-head">
       <span class="kicker">${t('gnKicker')}</span>
-      <h2>${t('gnTitle')}</h2>
+      <h2 class="h2-icon">${t('gnTitle')} ${ROCK_HORNS_SVG}</h2>
       <p>${t('gnIntro')}</p>
     </div>
     <div class="kpi-grid">
@@ -1786,7 +1797,7 @@ function renderZang(){
   segLabelMin = Math.max(7, 90 / Math.max(240, (panel.clientWidth || 1000) - 40) * 100);
 
   panel.innerHTML = `
-    <div class="section-head"><span class="kicker">${t('zgKicker')}</span><h2>${t('zgTitle')}</h2><p>${t('zgIntro')}</p></div>
+    <div class="section-head"><span class="kicker">${t('zgKicker')}</span><h2 class="h2-icon">${t('zgTitle')} ${headIcon('zang','')}</h2><p>${t('zgIntro')}</p></div>
     <div class="kpi-grid">
       <div class="kpi"><div class="num">${fmtPct(sh('f'),0)}<small>%</small></div><div class="label">${t('zgKpiFemale', CUR_YEAR)}</div><div class="sub">${t('zgCoverage', known[last], known[last]+unknown[last])}</div></div>
       <div class="kpi"><div class="num">${sign(change)}<small>%</small></div><div class="label">${t('zgKpiChange', change>=0, YEARS[0])}</div><div class="sub">${t('zgKpiChangeSub', fmtPct(sh('f',0)), fmtPct(sh('f')))}</div></div>
@@ -1841,7 +1852,7 @@ function renderHerkomst(){
   segLabelMin = Math.max(7, 90 / Math.max(240, (panel.clientWidth || 1000) - 40) * 100);
 
   panel.innerHTML = `
-    <div class="section-head"><span class="kicker">${t('hkKicker')}</span><h2>${t('hkTitle')}</h2><p>${t('hkIntro')}</p></div>
+    <div class="section-head"><span class="kicker">${t('hkKicker')}</span><h2 class="h2-icon">${t('hkTitle')} ${headIcon('herkomst','')}</h2><p>${t('hkIntro')}</p></div>
     <div class="kpi-grid">
       <div class="kpi"><div class="num">${fmtPct(pc(['US','GB']),0)}<small>%</small></div><div class="label">${t('hkKpiUsUk', CUR_YEAR)}</div></div>
       <div class="kpi"><div class="num">${fmtPct(pc(['NL','BE']),0)}<small>%</small></div><div class="label">${t('hkKpiNlBe', CUR_YEAR)}</div></div>
