@@ -39,7 +39,7 @@ const STRINGS = {
     langLabel:'Taal',
 
     tabOverzicht:'Overzicht', tabHallOfFame:'Hall of Fame', tabStijgers:'Stijgers & dalers', tabNieuw:'Nieuwkomers',
-    tabZoeken:'Zoek & vergelijk', tabArtiesten:'Artiesten', tabDecennia:'Jaartallen', grpLijst:'De lijst', grpAchtergrond:'Achtergrond', grpZoekenShort:'Zoeken', tabGenres:'Genres', tabZang:'Man/Vrouw', tabHerkomst:'Herkomst & taal', tabJaaroverzicht:'Alle jaarlijsten', tabVerlaters:'Lijstverlaters',
+    tabZoeken:'Zoek & vergelijk', tabArtiesten:'Hofleveranciers', tabDecennia:'Jaartallen', grpLijst:'De lijst', grpAchtergrond:'Achtergrond', grpZoekenShort:'Zoeken', tabGenres:'Genres', tabZang:'Man/Vrouw', tabHerkomst:'Herkomst & taal', tabJaaroverzicht:'Alle jaarlijsten', tabVerlaters:'Lijstverlaters',
 
     // genres
     gnKicker:'Genres door de jaren',
@@ -196,7 +196,7 @@ const STRINGS = {
     vlNone:'Geen lijstverlaters gevonden', vlMore:(n)=> `+ ${n} meer (top 100 getoond)`,
 
     // artiesten
-    arKicker:'Chart-koningen', arTitle:'Artiesten',
+    arKicker:'Chart-koningen', arTitle:'Hofleveranciers',
     arIntro:'Welke artiesten domineren de SNOB 2000 — in aantal nummers en in jaren aanwezigheid.',
     arSortSongs:'Meeste nummers (totaal)', arSortYears:'Meeste jaargangen actief', arSortCur:(y)=> `Meeste nummers in ${y}`,
     arThSongs:'Nummers (totaal)', arThYears:'Jaargangen actief', arThCur:(y)=> `In ${y}`,
@@ -229,7 +229,7 @@ const STRINGS = {
     langLabel:'Language',
 
     tabOverzicht:'Overview', tabHallOfFame:'Hall of Fame', tabStijgers:'Risers & fallers', tabNieuw:'New entries',
-    tabZoeken:'Search & compare', tabArtiesten:'Artists', tabDecennia:'Release years', grpLijst:'The list', grpAchtergrond:'Background', grpZoekenShort:'Search', tabGenres:'Genres', tabZang:'Male/Female', tabHerkomst:'Origin & language', tabJaaroverzicht:'All yearly lists', tabVerlaters:'Drop-outs',
+    tabZoeken:'Search & compare', tabArtiesten:'Mainstays', tabDecennia:'Release years', grpLijst:'The list', grpAchtergrond:'Background', grpZoekenShort:'Search', tabGenres:'Genres', tabZang:'Male/Female', tabHerkomst:'Origin & language', tabJaaroverzicht:'All yearly lists', tabVerlaters:'Drop-outs',
 
     // genres
     gnKicker:'Genres over the years',
@@ -386,7 +386,7 @@ const STRINGS = {
     vlNone:'No drop-outs found', vlMore:(n)=> `+ ${n} more (top 100 shown)`,
 
     // artiesten
-    arKicker:'Chart royalty', arTitle:'Artists',
+    arKicker:'Chart royalty', arTitle:'Mainstays',
     arIntro:'Which artists dominate the SNOB 2000 — by number of songs and by years present.',
     arSortSongs:'Most songs (total)', arSortYears:'Most editions active', arSortCur:(y)=> `Most songs in ${y}`,
     arThSongs:'Songs (total)', arThYears:'Editions active', arThCur:(y)=> `In ${y}`,
@@ -513,7 +513,7 @@ function activate(id){
 const TAB_ALIASES = {
   overview:'overzicht', hof:'halloffame', 'hall-of-fame':'halloffame', fame:'halloffame',
   risers:'stijgers', 'stijgers-dalers':'stijgers', new:'nieuw', nieuwkomers:'nieuw', newcomers:'nieuw',
-  zoek:'zoeken', search:'zoeken', compare:'zoeken', vergelijk:'zoeken', artists:'artiesten',
+  zoek:'zoeken', search:'zoeken', compare:'zoeken', vergelijk:'zoeken', artists:'artiesten', hofleveranciers:'artiesten', mainstays:'artiesten',
   jaartallen:'decennia', years:'decennia', 'release-years':'decennia', genre:'genres', vocals:'zang', gender:'zang', 'wie-zingt':'zang', origin:'herkomst', country:'herkomst', countries:'herkomst', language:'herkomst', taal:'herkomst', land:'herkomst',
   year:'jaaroverzicht', 'year-by-year':'jaaroverzicht', jaarlijsten:'jaaroverzicht', lists:'jaaroverzicht',
   lijstverlaters:'verlaters', dropouts:'verlaters', 'drop-outs':'verlaters', leavers:'verlaters',
