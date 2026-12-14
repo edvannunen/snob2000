@@ -122,7 +122,7 @@ const STRINGS = {
     kpiGoto:(tab)=> `Ga naar ${tab}`,
     kpiTopRelease:'Het jaartal met de meeste nummers over alle jaren',
     nSongs:(n)=> `${n} nummers`,
-    turnoverTitle:'Verloop per jaargang', turnoverTag:'nieuwe binnenkomers',
+    turnoverTitle:'Verloop per jaargang', turnoverTag:'nieuw en terug',
     hofHomeTag:(n,y)=> `${n} nummers stonden alle ${y} jaar in de lijst`,
     hofHomeAll:(n)=> `Bekijk alle ${n} →`,
     top5Title:'Top 10 van dit moment',
@@ -173,6 +173,8 @@ const STRINGS = {
     nwCardTitle:'Nieuwe binnenkomers',
     nwTopTitle:'Hoogste ooit binnengekomen', nwTopTag:'top 15, alle jaargangen',
     nwCount:(n,y)=> `${n} nieuw in ${y}`,
+    nwLegNew:'Nieuw', nwLegBack:'Terug na afwezigheid', nwInTotal:'Totaal binnen',
+    nwSummary:(y,n,b)=> `In ${y} kwamen <b>${n+b}</b> nummers de lijst in: <b>${n}</b> voor het eerst en <b>${b}</b> die er eerder al eens in stonden. Evenveel nummers verdwenen (zie Lijstverlaters).`,
     nwNone:'Geen nieuwkomers gevonden',
     nwMore:(n)=> `+ ${n} meer (top 100 getoond)`,
 
@@ -303,7 +305,7 @@ const STRINGS = {
     kpiGoto:(tab)=> `Go to ${tab}`,
     kpiTopRelease:'Release year with the most songs across all editions',
     nSongs:(n)=> `${n} songs`,
-    turnoverTitle:'Turnover per edition', turnoverTag:'new entries',
+    turnoverTitle:'Turnover per edition', turnoverTag:'new and returning',
     hofHomeTag:(n,y)=> `${n} songs were in all ${y} editions`,
     hofHomeAll:(n)=> `See all ${n} →`,
     top5Title:'Current top 10',
@@ -354,6 +356,8 @@ const STRINGS = {
     nwCardTitle:'New entries',
     nwTopTitle:'Highest-ever new entries', nwTopTag:'top 15, all editions',
     nwCount:(n,y)=> `${n} new in ${y}`,
+    nwLegNew:'New', nwLegBack:'Back after a gap', nwInTotal:'Total in',
+    nwSummary:(y,n,b)=> `In ${y}, <b>${n+b}</b> songs entered the list: <b>${n}</b> for the first time and <b>${b}</b> that had been in it before. The same number dropped out (see Drop-outs).`,
     nwNone:'No new entries found',
     nwMore:(n)=> `+ ${n} more (top 100 shown)`,
 
@@ -955,6 +959,10 @@ function drawStijgers(){
 function newcomersPerYear(){
   return YEARS.slice(1).map(y=> SONGS.filter(s=> posIn(s,y)!==null && !YEARS.some(yy=> yy<y && isNum(posIn(s,yy)))).length);
 }
+// Songs back in the list after at least one edition away (charted before, not the year before).
+function returnersPerYear(){
+  return YEARS.slice(1).map(y=> SONGS.filter(s=> posIn(s,y)!==null && posIn(s,y-1)===null && YEARS.some(yy=> yy<y-1 && isNum(posIn(s,yy)))).length);
+}
 function renderNieuw(){
   const panel = document.getElementById('panel-nieuw');
   const selectableYears = YEARS.slice(1);
@@ -979,6 +987,7 @@ function renderNieuw(){
     <div class="card">
       <h3>${t('turnoverTitle')} <span class="tag">${t('turnoverTag')}</span></h3>
       <canvas id="turnoverChart" height="90"></canvas>
+      <p class="card-note" id="turnoverSummary" style="margin:12px 0 0;"></p>
     </div>
     <div class="controls">
       <label class="mono" style="font-size:12px;color:#8a8578;">${t('labelEdition')}</label>
@@ -999,10 +1008,14 @@ function renderNieuw(){
   `;
   new Chart(document.getElementById('turnoverChart'), {
     type:'bar',
-    data:{ labels:YEARS.slice(1), datasets:[{
-      label:t('newEntries'), data:newcomersPerYear(), backgroundColor:'#c80000', borderRadius:4, maxBarThickness:38
-    }]},
-    options:{ locale:t('locale'), plugins:{legend:{display:false}}, scales:{ y:{ grid:{color:'#eee6da'} }, x:{grid:{display:false}} } }
+    data:{ labels:YEARS.slice(1), datasets:[
+      { label:t('nwLegNew'), data:newcomersPerYear(), backgroundColor:'#c80000', maxBarThickness:38 },
+      { label:t('nwLegBack'), data:returnersPerYear(), backgroundColor:'#d8cfc0', maxBarThickness:38 }
+    ]},
+    options:{ locale:t('locale'),
+      plugins:{ legend:{display:true, position:'bottom', labels:{boxWidth:12, font:{size:12}}},
+        tooltip:{ mode:'index', intersect:false, callbacks:{ footer:(items)=> `${t('nwInTotal')}: ${items.reduce((a,i)=> a+i.raw, 0)}` } } },
+      scales:{ y:{ stacked:true, grid:{color:'#eee6da'} }, x:{ stacked:true, grid:{display:false} } } }
   });
   document.getElementById('yearSelectNew').addEventListener('change', drawNewcomers);
   drawNewcomers();
@@ -1018,6 +1031,8 @@ function drawNewcomers(){
   });
   newcomers.sort((a,b)=> a.pos-b.pos);
   document.getElementById('newCount').textContent = t('nwCount', newcomers.length, y);
+  const i = YEARS.slice(1).indexOf(y);
+  document.getElementById('turnoverSummary').innerHTML = t('nwSummary', y, newcomersPerYear()[i], returnersPerYear()[i]);
   document.getElementById('newcomersWrap').innerHTML = `
     <table><thead><tr><th>#${y}</th><th>${t('thArtist')}</th><th>${t('thTitle')}</th><th>${t('thYear')}</th><th></th></tr></thead>
       <tbody>${newcomers.slice(0,100).map(({s,pos})=> `<tr><td class="rank">${pos}</td><td class="artist-name">${esc(s.a)}</td><td class="title-name">${esc(s.t)}</td><td class="mono">${s.y??'—'}</td>${addBtnHtml(s.id)}</tr>`).join('') || `<tr><td colspan="5" style="color:#a19c8e;">${t('nwNone')}</td></tr>`}</tbody>
