@@ -39,7 +39,7 @@ const STRINGS = {
     langLabel:'Taal',
 
     tabOverzicht:'Overzicht', tabHallOfFame:'Hall of Fame', tabStijgers:'Stijgers & dalers', tabNieuw:'Nieuwkomers',
-    tabZoeken:'Zoek & vergelijk', tabArtiesten:'Artiesten', tabDecennia:'Jaartallen', grpLijst:'De lijst', grpAchtergrond:'Achtergrond', grpZoekenShort:'Zoeken', tabGenres:'Genres', tabZang:'Man/Vrouw', tabHerkomst:'Herkomst & taal', tabJaaroverzicht:'Jaaroverzicht',
+    tabZoeken:'Zoek & vergelijk', tabArtiesten:'Artiesten', tabDecennia:'Jaartallen', grpLijst:'De lijst', grpAchtergrond:'Achtergrond', grpZoekenShort:'Zoeken', tabGenres:'Genres', tabZang:'Man/Vrouw', tabHerkomst:'Herkomst & taal', tabJaaroverzicht:'Alle jaarlijsten', tabVerlaters:'Lijstverlaters',
 
     // genres
     gnKicker:'Genres door de jaren',
@@ -176,6 +176,16 @@ const STRINGS = {
     nwNone:'Geen nieuwkomers gevonden',
     nwMore:(n)=> `+ ${n} meer (top 100 getoond)`,
 
+    // lijstverlaters
+    vlKicker:'Uit de lijst', vlTitle:'Lijstverlaters',
+    vlIntro:'Nummers die het jaar ervoor nog in de lijst stonden en in de gekozen jaargang verdwenen. Sommige gingen naar de Top 2000 en mochten daarom niet meer meedoen; andere kwamen later terug.',
+    vlChartTitle:'Verloop per jaargang', vlChartTag:'lijstverlaters',
+    vlCardTitle:'Uit de lijst verdwenen', vlCount:(n,y)=> `${n} weg in ${y}`,
+    vlTopTitle:'Hoogste lijstverlaters ooit', vlTopTag:'top 15, alle jaargangen',
+    vlThLast:'Laatste positie', vlThNote:'',
+    vlToT:'Naar de Top 2000', vlToK:'Op de keuzelijst Top 2000', vlBack:(y)=> `Terug in ${y}`,
+    vlNone:'Geen lijstverlaters gevonden', vlMore:(n)=> `+ ${n} meer (top 100 getoond)`,
+
     // artiesten
     arKicker:'Chart-koningen', arTitle:'Artiesten',
     arIntro:'Welke artiesten domineren de SNOB 2000 — in aantal nummers en in jaren aanwezigheid.',
@@ -192,7 +202,7 @@ const STRINGS = {
     dcSongs:'Nummers',
 
     // jaaroverzicht
-    joKicker:'Terug in de tijd', joTitle:'Jaar-voor-jaar',
+    joKicker:'Terug in de tijd', joTitle:'Alle jaarlijsten',
     joIntro:'Blader door de volledige lijst van elke jaargang, met vergelijking ten opzichte van het jaar ervoor.',
     joShow:'TOON', joFull:'Volledig',
     joExTTitle:'Verwijderd wegens Top 2000',
@@ -210,7 +220,7 @@ const STRINGS = {
     langLabel:'Language',
 
     tabOverzicht:'Overview', tabHallOfFame:'Hall of Fame', tabStijgers:'Risers & fallers', tabNieuw:'New entries',
-    tabZoeken:'Search & compare', tabArtiesten:'Artists', tabDecennia:'Release years', grpLijst:'The list', grpAchtergrond:'Background', grpZoekenShort:'Search', tabGenres:'Genres', tabZang:'Male/Female', tabHerkomst:'Origin & language', tabJaaroverzicht:'Year by year',
+    tabZoeken:'Search & compare', tabArtiesten:'Artists', tabDecennia:'Release years', grpLijst:'The list', grpAchtergrond:'Background', grpZoekenShort:'Search', tabGenres:'Genres', tabZang:'Male/Female', tabHerkomst:'Origin & language', tabJaaroverzicht:'All yearly lists', tabVerlaters:'Drop-outs',
 
     // genres
     gnKicker:'Genres over the years',
@@ -347,6 +357,16 @@ const STRINGS = {
     nwNone:'No new entries found',
     nwMore:(n)=> `+ ${n} more (top 100 shown)`,
 
+    // lijstverlaters
+    vlKicker:'Out of the list', vlTitle:'Drop-outs',
+    vlIntro:'Songs that were in the list the year before and disappeared in the chosen edition. Some moved to the Top 2000 and were no longer eligible; others came back later.',
+    vlChartTitle:'Turnover per edition', vlChartTag:'drop-outs',
+    vlCardTitle:'Dropped out of the list', vlCount:(n,y)=> `${n} gone in ${y}`,
+    vlTopTitle:'Highest-ever drop-outs', vlTopTag:'top 15, all editions',
+    vlThLast:'Last position', vlThNote:'',
+    vlToT:'Moved to the Top 2000', vlToK:'On the Top 2000 shortlist', vlBack:(y)=> `Back in ${y}`,
+    vlNone:'No drop-outs found', vlMore:(n)=> `+ ${n} more (top 100 shown)`,
+
     // artiesten
     arKicker:'Chart royalty', arTitle:'Artists',
     arIntro:'Which artists dominate the SNOB 2000 — by number of songs and by years present.',
@@ -363,7 +383,7 @@ const STRINGS = {
     dcSongs:'Songs',
 
     // jaaroverzicht
-    joKicker:'Back in time', joTitle:'Year by year',
+    joKicker:'Back in time', joTitle:'All yearly lists',
     joIntro:'Browse the full list of every edition, compared with the year before.',
     joShow:'SHOW', joFull:'Full list',
     joExTTitle:'Removed because of the Top 2000',
@@ -405,6 +425,7 @@ const TABS = [
   {id:'halloffame', key:'tabHallOfFame'},
   {id:'stijgers', key:'tabStijgers'},
   {id:'nieuw', key:'tabNieuw'},
+  {id:'verlaters', key:'tabVerlaters'},
   {id:'zoeken', key:'tabZoeken'},
   {id:'artiesten', key:'tabArtiesten'},
   {id:'decennia', key:'tabDecennia'},
@@ -416,7 +437,7 @@ const TABS = [
 // Main navigation: groups with more than one tab get a second row of sub-tabs.
 const TAB_GROUPS = [
   {id:'overzicht', tabs:['overzicht']},
-  {id:'lijst', key:'grpLijst', tabs:['halloffame','stijgers','nieuw','jaaroverzicht']},
+  {id:'lijst', key:'grpLijst', tabs:['halloffame','stijgers','nieuw','verlaters','jaaroverzicht']},
   {id:'zoeken', tabs:['zoeken'], shortKey:'grpZoekenShort'},
   {id:'artiesten', tabs:['artiesten']},
   {id:'achtergrond', key:'grpAchtergrond', tabs:['genres','zang','herkomst','decennia']},
@@ -476,7 +497,8 @@ const TAB_ALIASES = {
   risers:'stijgers', 'stijgers-dalers':'stijgers', new:'nieuw', nieuwkomers:'nieuw', newcomers:'nieuw',
   zoek:'zoeken', search:'zoeken', compare:'zoeken', vergelijk:'zoeken', artists:'artiesten',
   jaartallen:'decennia', years:'decennia', 'release-years':'decennia', genre:'genres', vocals:'zang', gender:'zang', 'wie-zingt':'zang', origin:'herkomst', country:'herkomst', countries:'herkomst', language:'herkomst', taal:'herkomst', land:'herkomst',
-  year:'jaaroverzicht', 'year-by-year':'jaaroverzicht',
+  year:'jaaroverzicht', 'year-by-year':'jaaroverzicht', jaarlijsten:'jaaroverzicht', lists:'jaaroverzicht',
+  lijstverlaters:'verlaters', dropouts:'verlaters', 'drop-outs':'verlaters', leavers:'verlaters',
 };
 function tabFromUrl(){
   const p = new URLSearchParams(location.search);
@@ -1004,6 +1026,77 @@ function drawNewcomers(){
   `;
 }
 
+/* ============ 5b. LIJSTVERLATERS ============ */
+// Songs with a position in year y-1 and none in year y (codes T/K explain why some left).
+function leaversIn(y){
+  const out = [];
+  SONGS.forEach(s=>{
+    const prev = posIn(s, y-1);
+    if(prev===null || posIn(s,y)!==null) return;
+    const back = YEARS.find(yy=> yy>y && posIn(s,yy)!==null) ?? null;
+    out.push({s, prev, code: codeIn(s,y), back});
+  });
+  return out.sort((a,b)=> a.prev-b.prev);
+}
+function leaverNote(l){
+  const parts = [];
+  if(l.code==='T') parts.push(`<span class="move-new" title="${esc(t('joExTTitle'))}">${t('vlToT')}</span>`);
+  else if(l.code==='K') parts.push(`<span class="move-new">${t('vlToK')}</span>`);
+  if(l.back) parts.push(`<span class="mono" style="color:#a19c8e;">${t('vlBack', l.back)}</span>`);
+  return parts.join(' ');
+}
+function renderVerlaters(){
+  const panel = document.getElementById('panel-verlaters');
+  const years = YEARS.slice(1);
+  const all = years.flatMap(y=> leaversIn(y).map(l=> ({...l, year:y})));
+  const top = [...all].sort((a,b)=> a.prev-b.prev).slice(0,15);
+  panel.innerHTML = `
+    <div class="section-head">
+      <span class="kicker">${t('vlKicker')}</span>
+      <h2>${t('vlTitle')}</h2>
+      <p>${t('vlIntro')}</p>
+    </div>
+    <div class="card">
+      <h3>${t('vlChartTitle')} <span class="tag">${t('vlChartTag')}</span></h3>
+      <canvas id="leaversChart" height="90"></canvas>
+    </div>
+    <div class="controls">
+      <label class="mono" style="font-size:12px;color:#8a8578;">${t('labelEdition')}</label>
+      <select id="yearSelectLeave">${[...years].reverse().map(y=> `<option value="${y}" ${y===CUR_YEAR?'selected':''}>${y}</option>`).join('')}</select>
+    </div>
+    <div class="card">
+      <h3>${t('vlCardTitle')} <span class="tag" id="leaveCount"></span></h3>
+      <div class="table-wrap" id="leaversWrap"></div>
+    </div>
+    <div class="card">
+      <h3>${t('vlTopTitle')} <span class="tag">${t('vlTopTag')}</span></h3>
+      <div class="table-wrap">
+        <table><thead><tr><th>${t('vlThLast')}</th><th>${t('thArtist')}</th><th>${t('thTitle')}</th><th>${t('thEdition')}</th><th></th><th></th></tr></thead>
+          <tbody>${top.map(l=> `<tr><td class="rank">#${l.prev}</td><td class="artist-name">${esc(l.s.a)}</td><td class="title-name">${esc(l.s.t)}</td><td class="mono">${l.year-1}</td><td class="move-col">${leaverNote(l)}</td>${addBtnHtml(l.s.id)}</tr>`).join('')}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+  new Chart(document.getElementById('leaversChart'), {
+    type:'bar',
+    data:{ labels:years, datasets:[{ label:t('tabVerlaters'), data:years.map(y=> leaversIn(y).length), backgroundColor:'#c80000', borderRadius:4, maxBarThickness:38 }]},
+    options:{ locale:t('locale'), plugins:{legend:{display:false}}, scales:{ y:{ grid:{color:'#eee6da'} }, x:{grid:{display:false}} } }
+  });
+  document.getElementById('yearSelectLeave').addEventListener('change', drawLeavers);
+  drawLeavers();
+}
+function drawLeavers(){
+  const y = parseInt(document.getElementById('yearSelectLeave').value);
+  const list = leaversIn(y);
+  document.getElementById('leaveCount').textContent = t('vlCount', list.length, y);
+  document.getElementById('leaversWrap').innerHTML = `
+    <table><thead><tr><th>#${y-1}</th><th>${t('thArtist')}</th><th>${t('thTitle')}</th><th>${t('thYear')}</th><th></th><th></th></tr></thead>
+      <tbody>${list.slice(0,100).map(l=> `<tr><td class="rank">${l.prev}</td><td class="artist-name">${esc(l.s.a)}</td><td class="title-name">${esc(l.s.t)}</td><td class="mono">${l.s.y??'—'}</td><td class="move-col">${leaverNote(l)}</td>${addBtnHtml(l.s.id)}</tr>`).join('') || `<tr><td colspan="6" style="color:#a19c8e;">${t('vlNone')}</td></tr>`}</tbody>
+    </table>
+    ${list.length>100? `<p style="font-size:12px;color:#a19c8e;padding:8px;">${t('vlMore', list.length-100)}</p>`:''}
+  `;
+}
+
 /* ============ 6. ARTIESTEN ============ */
 function renderArtiesten(){
   const panel = document.getElementById('panel-artiesten');
@@ -1205,12 +1298,12 @@ function drawYearOverview(){
             const d = prevPos-pos;
             const cls = d>0?'move-up':(d<0?'move-down':'move-flat');
             const arrow = d>0?'▲':(d<0?'▼':'—');
-            moveHtml = `<span class="${cls}">${arrow} ${Math.abs(d)}</span> <span class="mono" style="color:#a19c8e;">(${t('was', prevPos)})</span>`;
+            moveHtml = `<span class="${cls}">${arrow} ${Math.abs(d)}</span> <span class="mono move-was" title="${esc(t('was', prevPos))}">#${prevPos}</span>`;
           } else if(prevCode==='T'){ moveHtml = `<span class="move-new" title="${esc(t('joExTTitle'))}">EX-T</span>`; }
           else if(prevCode==='K'){ moveHtml = `<span class="move-new" title="${esc(t('joShortlistTitle'))}">${t('joShortlist')}</span>`; }
           else { moveHtml = `<span class="move-new">${t('joNew')}</span>`; }
         }
-        return `<tr><td class="rank">${pos}</td><td class="artist-name">${esc(s.a)}</td><td class="title-name">${esc(s.t)}</td><td class="mono">${s.y??'—'}</td><td>${moveHtml}</td>${addBtnHtml(s.id)}</tr>`;
+        return `<tr><td class="rank">${pos}</td><td class="artist-name">${esc(s.a)}</td><td class="title-name">${esc(s.t)}</td><td class="mono">${s.y??'—'}</td><td class="move-col">${moveHtml}</td>${addBtnHtml(s.id)}</tr>`;
       }).join('')}</tbody>
     </table>`;
 }
@@ -1335,7 +1428,9 @@ function genreCountsByYear(){
   return counts;
 }
 const genreShapeSvg = (i, c)=> `<svg class="genre-swatch" viewBox="0 0 12 12" width="12" height="12" fill="${c}" stroke="${c}">${CMP_SHAPES[i % CMP_SHAPES.length].svg}</svg>`;
-const fmtPct = (v, d=1)=> v.toLocaleString(t('locale'), {minimumFractionDigits:d, maximumFractionDigits:d});
+// d=0 is the short form: whole numbers from 10% up, one decimal below (0,2% is not 0%).
+const fmtPct = (v, d=1)=>{ if(d===0 && v!==0 && Math.abs(v)<9.95) d = 1;
+  return v.toLocaleString(t('locale'), {minimumFractionDigits:d, maximumFractionDigits:d}); };
 function sparkSvg(values, color){
   const w=110, h=26, max=Math.max(...values), min=Math.min(...values), span=(max-min)||1;
   const pts = values.map((v,i)=> `${(i/(values.length-1)*w).toFixed(1)},${(h-2-(v-min)/span*(h-4)).toFixed(1)}`).join(' ');
@@ -1732,6 +1827,7 @@ const RENDERERS = {
   halloffame: renderHallOfFame,
   stijgers: renderStijgers,
   nieuw: renderNieuw,
+  verlaters: renderVerlaters,
   artiesten: renderArtiesten,
   decennia: renderDecennia,
   genres: renderGenres,
