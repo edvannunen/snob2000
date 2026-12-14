@@ -125,6 +125,7 @@ const STRINGS = {
     turnoverTitle:'Verloop per jaargang', turnoverTag:'nieuw en terug',
     hofHomeTag:(n,y)=> `${n} nummers stonden alle ${y} jaar in de lijst`,
     hofHomeAll:(n)=> `Bekijk alle ${n} →`,
+    nwHomeAll:'Bekijk alle nieuwkomers →',
     top5Title:'Top 10 van dit moment',
     top10All:'Bekijk de hele lijst →',
     bestDebutTitle:'Beste ooit-debuut',
@@ -308,6 +309,7 @@ const STRINGS = {
     turnoverTitle:'Turnover per edition', turnoverTag:'new and returning',
     hofHomeTag:(n,y)=> `${n} songs were in all ${y} editions`,
     hofHomeAll:(n)=> `See all ${n} →`,
+    nwHomeAll:'See all newcomers →',
     top5Title:'Current top 10',
     top10All:'See the whole list →',
     bestDebutTitle:'Best debut ever',
@@ -645,6 +647,13 @@ function renderOverzicht(){
       ${topReleaseYear ? kpiTile('decennia', `<div class="num">${topReleaseYear.year}</div><div class="label">${t('kpiTopRelease')}</div><div class="sub">${t('nSongs', fmtNum(topReleaseYear.count))}</div>`) : ''}
     </div>
 
+    <div class="card">
+      <h3>${t('turnoverTitle')} <span class="tag">${t('turnoverTag')}</span></h3>
+      <canvas id="turnoverChart" height="90"></canvas>
+      <p class="card-note" style="margin:12px 0 0;">${t('nwSummary', CUR_YEAR, newThisYear, returnersPerYear().at(-1))}</p>
+      <button type="button" class="card-more" data-goto="nieuw">${t('nwHomeAll')}</button>
+    </div>
+
     <div class="grid-2">
       <div class="card">
         <h3>${t('tabHallOfFame')} <span class="tag">${t('hofHomeTag', all14.length, YEARS.length)}</span></h3>
@@ -694,6 +703,7 @@ function renderOverzicht(){
       </div>
     </div>
   `;
+  drawTurnoverChart();
 }
 
 /* ============ 2. ZOEKEN & VERGELIJK ============ */
@@ -963,6 +973,21 @@ function newcomersPerYear(){
 function returnersPerYear(){
   return YEARS.slice(1).map(y=> SONGS.filter(s=> posIn(s,y)!==null && posIn(s,y-1)===null && YEARS.some(yy=> yy<y-1 && isNum(posIn(s,yy)))).length);
 }
+// Stacked bar: new vs returning songs per edition (home page).
+function drawTurnoverChart(){
+  const el = document.getElementById('turnoverChart'); if(!el) return;
+  new Chart(el, {
+    type:'bar',
+    data:{ labels:YEARS.slice(1), datasets:[
+      { label:t('nwLegNew'), data:newcomersPerYear(), backgroundColor:'#c80000', maxBarThickness:38 },
+      { label:t('nwLegBack'), data:returnersPerYear(), backgroundColor:'#d8cfc0', maxBarThickness:38 }
+    ]},
+    options:{ locale:t('locale'),
+      plugins:{ legend:{display:true, position:'bottom', labels:{boxWidth:12, font:{size:12}}},
+        tooltip:{ mode:'index', intersect:false, callbacks:{ footer:(items)=> `${t('nwInTotal')}: ${items.reduce((a,i)=> a+i.raw, 0)}` } } },
+      scales:{ y:{ stacked:true, grid:{color:'#eee6da'} }, x:{ stacked:true, grid:{display:false} } } }
+  });
+}
 function renderNieuw(){
   const panel = document.getElementById('panel-nieuw');
   const selectableYears = YEARS.slice(1);
@@ -984,17 +1009,13 @@ function renderNieuw(){
       <h2>${t('nwTitle')}</h2>
       <p>${t('nwIntro')}</p>
     </div>
-    <div class="card">
-      <h3>${t('turnoverTitle')} <span class="tag">${t('turnoverTag')}</span></h3>
-      <canvas id="turnoverChart" height="90"></canvas>
-      <p class="card-note" id="turnoverSummary" style="margin:12px 0 0;"></p>
-    </div>
     <div class="controls">
       <label class="mono" style="font-size:12px;color:#8a8578;">${t('labelEdition')}</label>
       <select id="yearSelectNew">${[...selectableYears].reverse().map(y=> `<option value="${y}" ${y===CUR_YEAR?'selected':''}>${y}</option>`).join('')}</select>
     </div>
     <div class="card">
       <h3>${t('nwCardTitle')} <span class="tag" id="newCount"></span></h3>
+      <p class="card-note" id="turnoverSummary"></p>
       <div class="table-wrap" id="newcomersWrap"></div>
     </div>
     <div class="card">
@@ -1006,17 +1027,6 @@ function renderNieuw(){
       </div>
     </div>
   `;
-  new Chart(document.getElementById('turnoverChart'), {
-    type:'bar',
-    data:{ labels:YEARS.slice(1), datasets:[
-      { label:t('nwLegNew'), data:newcomersPerYear(), backgroundColor:'#c80000', maxBarThickness:38 },
-      { label:t('nwLegBack'), data:returnersPerYear(), backgroundColor:'#d8cfc0', maxBarThickness:38 }
-    ]},
-    options:{ locale:t('locale'),
-      plugins:{ legend:{display:true, position:'bottom', labels:{boxWidth:12, font:{size:12}}},
-        tooltip:{ mode:'index', intersect:false, callbacks:{ footer:(items)=> `${t('nwInTotal')}: ${items.reduce((a,i)=> a+i.raw, 0)}` } } },
-      scales:{ y:{ stacked:true, grid:{color:'#eee6da'} }, x:{ stacked:true, grid:{display:false} } } }
-  });
   document.getElementById('yearSelectNew').addEventListener('change', drawNewcomers);
   drawNewcomers();
 }
