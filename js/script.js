@@ -1152,7 +1152,12 @@ function renderArtiesten(){
   drawArtists(artistArr, 'songCount');
 }
 function drawArtists(arr, sortKey){
-  const sorted = [...arr].sort((a,b)=> b[sortKey]-a[sortKey]).slice(0,40);
+  // ties: the other two columns (songs, years, current year), then name
+  const keys = [sortKey, ...['songCount','yearCount','curSongs'].filter(k=> k!==sortKey)];
+  const sorted = [...arr].sort((a,b)=>{
+    for(const k of keys){ if(b[k]!==a[k]) return b[k]-a[k]; }
+    return a.name.localeCompare(b.name, t('locale'));
+  }).slice(0,40);
   const cellStyle = (key)=> key===sortKey ? 'font-weight:700;color:var(--red);' : '';
   document.getElementById('artistWrap').innerHTML = `
     <table><thead><tr><th>#</th><th>${t('thArtist')}</th><th>${t('arThSongs')}</th><th>${t('arThYears')}</th><th>${t('arThCur', CUR_YEAR)}</th></tr></thead>
