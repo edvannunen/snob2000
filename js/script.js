@@ -178,12 +178,12 @@ const STRINGS = {
 
     // lijstverlaters
     vlKicker:'Uit de lijst', vlTitle:'Lijstverlaters',
-    vlIntro:'Nummers die het jaar ervoor nog in de lijst stonden en in de gekozen jaargang verdwenen. Sommige gingen naar de Top 2000 en mochten daarom niet meer meedoen; andere kwamen later terug.',
+    vlIntro:'Nummers die het jaar ervoor nog in de lijst stonden en in de gekozen jaargang verdwenen. De winnaar mag het jaar erna niet meer meedoen en staat hier dus niet bij. Ook een nummer dat het jaar ervoor in de Top 2000 stond, valt af; sommige komen later terug.',
     vlChartTitle:'Verloop per jaargang', vlChartTag:'lijstverlaters',
     vlCardTitle:'Uit de lijst verdwenen', vlCount:(n,y)=> `${n} weg in ${y}`,
     vlTopTitle:'Hoogste lijstverlaters ooit', vlTopTag:'top 15, alle jaargangen',
     vlThLast:'Laatste positie', vlThNote:'',
-    vlToT:'Naar de Top 2000', vlToK:'Op de keuzelijst Top 2000', vlBack:(y)=> `Terug in ${y}`,
+    vlToT:(y)=> `In Top 2000 van ${y}`, vlToK:'Op de keuzelijst Top 2000', vlBack:(y)=> `Terug in ${y}`,
     vlNone:'Geen lijstverlaters gevonden', vlMore:(n)=> `+ ${n} meer (top 100 getoond)`,
 
     // artiesten
@@ -359,12 +359,12 @@ const STRINGS = {
 
     // lijstverlaters
     vlKicker:'Out of the list', vlTitle:'Drop-outs',
-    vlIntro:'Songs that were in the list the year before and disappeared in the chosen edition. Some moved to the Top 2000 and were no longer eligible; others came back later.',
+    vlIntro:'Songs that were in the list the year before and disappeared in the chosen edition. The winner can\'t take part the next year, so it is left out here. A song that was in the previous year\'s Top 2000 is also excluded; some come back later.',
     vlChartTitle:'Turnover per edition', vlChartTag:'drop-outs',
     vlCardTitle:'Dropped out of the list', vlCount:(n,y)=> `${n} gone in ${y}`,
     vlTopTitle:'Highest-ever drop-outs', vlTopTag:'top 15, all editions',
     vlThLast:'Last position', vlThNote:'',
-    vlToT:'Moved to the Top 2000', vlToK:'On the Top 2000 shortlist', vlBack:(y)=> `Back in ${y}`,
+    vlToT:(y)=> `In the ${y} Top 2000`, vlToK:'On the Top 2000 shortlist', vlBack:(y)=> `Back in ${y}`,
     vlNone:'No drop-outs found', vlMore:(n)=> `+ ${n} more (top 100 shown)`,
 
     // artiesten
@@ -1035,13 +1035,13 @@ function leaversIn(y){
     const prev = posIn(s, y-1);
     if(prev===null || prev===1 || posIn(s,y)!==null) return;
     const back = YEARS.find(yy=> yy>y && posIn(s,yy)!==null) ?? null;
-    out.push({s, prev, code: codeIn(s,y), back});
+    out.push({s, prev, code: codeIn(s,y), back, year:y});
   });
   return out.sort((a,b)=> a.prev-b.prev);
 }
 function leaverNote(l){
   const parts = [];
-  if(l.code==='T') parts.push(`<span class="move-new" title="${esc(t('joExTTitle'))}">${t('vlToT')}</span>`);
+  if(l.code==='T') parts.push(`<span class="move-new" title="${esc(t('joExTTitle'))}">${t('vlToT', l.year-1)}</span>`);
   else if(l.code==='K') parts.push(`<span class="move-new">${t('vlToK')}</span>`);
   if(l.back) parts.push(`<span class="mono" style="color:#a19c8e;">${t('vlBack', l.back)}</span>`);
   return parts.join(' ');
