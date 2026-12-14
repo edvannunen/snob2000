@@ -18,6 +18,7 @@ const CMP_SHAPES = [
   {style:'cross',     rot:0,   svg:'<path d="M6 0.5V11.5M0.5 6H11.5" stroke-width="2.6" fill="none"/>'},
   {style:'triangle',  rot:90,  svg:'<polygon points="11,6 1.5,1 1.5,11"/>'},
   {style:'triangle',  rot:270, svg:'<polygon points="1,6 10.5,1 10.5,11"/>'},
+  {style:'rectRounded', rot:0, svg:'<rect x="1.5" y="1.5" width="9" height="9" rx="3"/>'},
 ];
 const cmpColor = (i)=> CMP_COLORS[i % CMP_COLORS.length];
 const cmpShape = (i)=> CMP_SHAPES[i % CMP_SHAPES.length];
@@ -38,7 +39,62 @@ const STRINGS = {
     langLabel:'Taal',
 
     tabOverzicht:'Overzicht', tabHallOfFame:'Hall of Fame', tabStijgers:'Stijgers & dalers', tabNieuw:'Nieuwkomers',
-    tabZoeken:'Zoek & vergelijk', tabArtiesten:'Artiesten', tabDecennia:'Jaartallen', tabJaaroverzicht:'Jaaroverzicht',
+    tabZoeken:'Zoek & vergelijk', tabArtiesten:'Artiesten', tabDecennia:'Jaartallen', grpLijst:'De lijst', grpAchtergrond:'Achtergrond', grpZoekenShort:'Zoeken', tabGenres:'Genres', tabZang:'Man/Vrouw', tabHerkomst:'Herkomst & taal', tabJaaroverzicht:'Jaaroverzicht',
+
+    // genres
+    gnKicker:'Genres door de jaren',
+    gnTitle:'Genreverdeling',
+    gnIntro:'De Snob 2000 wordt gedomineerd door rock. Hieronder zie je hoe dat rock-genre is opgebouwd, en welke genres er daarnaast nog in de lijst staan. Wijs een genre aan in de grafiek of de tabel om het uit te lichten; klik in de tabel voor de hoogst genoteerde nummers.',
+    gnPp:'%-punt',
+    gnKpiLargest:(y)=> `grootste genre in ${y}`,
+    gnKpiRiser:(y)=> `grootste stijger in aandeel sinds ${y}`,
+    gnKpiFaller:(y)=> `grootste daler in aandeel sinds ${y}`,
+    gnRock:'Rock',
+    gnRockTitle:(y)=> `van de lijst is rock in ${y}`,
+    gnRockSub:(p,y)=> `${p}% in ${y} · rock = alle rock-subgenres samen`,
+    gnRockWhole:'De hele lijst',
+    gnRockInside:'Binnen rock',
+    gnChartTitle:'Aandeel per genre',
+    gnAxis:'Aandeel in de lijst',
+    gnTableTitle:(y)=> `Genres in ${y}`,
+    gnThGenre:'Genre', gnThSongs:(y)=> `Nummers ${y}`, gnThShare:'Aandeel', gnThChange:(y)=> `Sinds ${y}`,
+    gnTopSongs:(y)=> `Hoogst genoteerd in ${y}`,
+    gnUnknown:'Onbekend',
+    gnUnknownNote:(n,y)=> `${n} nummers in ${y} hebben geen genre: de artiest is niet gevonden in MusicBrainz of heeft geen genre-tags. Die tellen niet mee in de percentages.`,
+    gnNoData:'Er zijn nog geen genregegevens beschikbaar.',
+
+    // wie zingt
+    zgKicker:'Wie zingt', zgTitle:'Wie zingt er?',
+    zgIntro:'Hoe vaak hoor je een vrouw zingen in de Snob 2000? Hieronder zie je hoeveel nummers door mannen, door vrouwen of door beiden samen gezongen worden, hoe dat verschilt tussen de top en de rest van de lijst, en hoe het door de jaren heen veranderde. Onderaan staan de hoogst genoteerde nummers per groep.',
+    zgKpiFemale:(y)=> `nummers met vrouwelijke zang in ${y}`,
+    zgKpiChange:(up,y)=> up? `meer vrouwelijke zangers dan in ${y}` : `minder vrouwelijke zangers dan in ${y}`,
+    zgKpiChangeSub:(a,b)=> `van ${a}% naar ${b}% van de nummers`,
+    zgKpiTop:(y)=> `vrouwelijke zang in de top 100 van ${y}`,
+    zgWhole:(y)=> `De hele lijst in ${y}`,
+    zgBands:(y)=> `Per deel van de lijst in ${y}`,
+    zgChartTitle:'Vrouwen, gemengd en instrumentaal per editie',
+    zgTableTitle:(y)=> `Hoogst genoteerd in ${y}`,
+    zgPrelim:(n,y)=> `Voorlopig: van ${n} nummers in ${y} is de zang nog onbekend; die tellen niet mee in de percentages.`,
+
+    // herkomst & taal
+    hkKicker:'Herkomst & taal', hkTitle:'Waar komt de muziek vandaan?',
+    hkIntro:'De Snob 2000 is vooral Amerikaans en Brits, en bijna helemaal Engelstalig. Hieronder zie je uit welke landen de muziek verder komt en in welke talen er gezongen wordt. Zet de VS en het VK of het Engels uit om te zien wat erachter schuilgaat.',
+    hkKpiUsUk:(y)=> `uit de VS of het VK in ${y}`,
+    hkKpiNlBe:(y)=> `uit Nederland of België in ${y}`,
+    hkKpiCountries:(y)=> `landen in de lijst van ${y}`,
+    hkKpiNonEn:(y)=> `niet in het Engels gezongen in ${y}`,
+    hkCountriesTitle:(y)=> `Landen in ${y}`,
+    hkHideUsUk:'Verberg VS en VK',
+    hkCountryTrend:'Aandeel per land per editie',
+    hkOther:'Overig',
+    hkLangTitle:(y)=> `Talen in ${y}`,
+    hkHideEn:'Verberg Engels',
+    hkLangTrend:'Niet-Engelstalige nummers per editie',
+    zgCoverage:(n,tot)=> `op basis van ${n} van ${tot} nummers`,
+    hkNlSongs:(y)=> `Hoogst genoteerde Nederlandstalige nummers in ${y}`,
+    hkPrelimCountry:(n,y)=> `Van ${n} nummers in ${y} is het land nog onbekend.`,
+    hkPrelimLang:(n,y)=> `Van ${n} nummers in ${y} is de taal nog onbekend; instrumentale nummers tellen niet mee.`,
+    nSongsShort:(n)=> `${n} nrs.`,
 
     thArtist:'Artiest', thTitle:'Titel', thYear:'Jaar', thEdition:'Jaargang', thPosition:'Positie', thTrend:'Verloop',
     labelEdition:'JAARGANG',
@@ -56,10 +112,21 @@ const STRINGS = {
     kpiRecord:'Record: meeste jaren genoteerd',
     andMore:(n)=> ` + nog ${n}`,
     kpiNew:(y)=> `Nieuwe binnenkomers in ${y}`,
+    kpiTopNew:(y)=> `Hoogste nieuwe binnenkomer in ${y}`,
+    ovThisYear:(y)=> `<em>${y}</em>`,
+    ovAllYears:(n)=> `<em>${n}</em> jaar <em>SNOB</em>`,
+    kpiRock:(y)=> `van de lijst is rock in ${y}`,
+    kpiFemale:(y)=> `van de nummers heeft een zangeres in ${y}`,
+    kpiNotUsUk:(y)=> `van de nummers komt niet uit de VS of het VK in ${y}`,
+    kpiRockSub:(p,y)=> `${p}% in ${y}`,
+    kpiGoto:(tab)=> `Ga naar ${tab}`,
     kpiTopRelease:'Het jaartal met de meeste nummers over alle jaren',
     nSongs:(n)=> `${n} nummers`,
     turnoverTitle:'Verloop per jaargang', turnoverTag:'nieuwe binnenkomers',
-    top5Title:'Top 5 van dit moment',
+    hofHomeTag:(n,y)=> `${n} nummers stonden alle ${y} jaar in de lijst`,
+    hofHomeAll:(n)=> `Bekijk alle ${n} →`,
+    top5Title:'Top 10 van dit moment',
+    top10All:'Bekijk de hele lijst →',
     bestDebutTitle:'Beste ooit-debuut',
     enteredIn:(y)=> `binnengekomen in ${y}`,
     bestDebutNote:(y)=> `Hoogste ooit binnengekomen nieuwkomer sinds start van de meting (${y}). Meer debuten onder Nieuwkomers.`,
@@ -84,6 +151,7 @@ const STRINGS = {
     toastArtistPartial:(a,n,skipped)=> `${n} nummer${n===1?'':'s'} van ${a} toegevoegd; ${skipped} niet, want het maximum is tien.`,
     toastArtistNone:(a)=> `Geen nummers van ${a} toegevoegd: ze staan er al, of het maximum van tien is bereikt.`,
     zkClear:'Alles wissen',
+    zkTop5:(y)=> `Top 5 van ${y}`,
     toastAdded:(t)=> `${t} is toegevoegd aan de 'Zoek & Vergelijk' pagina.`,
     axisPosition:'Positie (1 = hoogst)',
 
@@ -142,7 +210,62 @@ const STRINGS = {
     langLabel:'Language',
 
     tabOverzicht:'Overview', tabHallOfFame:'Hall of Fame', tabStijgers:'Risers & fallers', tabNieuw:'New entries',
-    tabZoeken:'Search & compare', tabArtiesten:'Artists', tabDecennia:'Release years', tabJaaroverzicht:'Year by year',
+    tabZoeken:'Search & compare', tabArtiesten:'Artists', tabDecennia:'Release years', grpLijst:'The list', grpAchtergrond:'Background', grpZoekenShort:'Search', tabGenres:'Genres', tabZang:'Male/Female', tabHerkomst:'Origin & language', tabJaaroverzicht:'Year by year',
+
+    // genres
+    gnKicker:'Genres over the years',
+    gnTitle:'Genre breakdown',
+    gnIntro:'The Snob 2000 is dominated by rock. Below you can see how that rock genre is made up, and which other genres appear in the list. Point at a genre in the chart or table to highlight it; click it in the table for its highest-ranked songs.',
+    gnPp:'pts',
+    gnKpiLargest:(y)=> `largest genre in ${y}`,
+    gnKpiRiser:(y)=> `biggest share gain since ${y}`,
+    gnKpiFaller:(y)=> `biggest share loss since ${y}`,
+    gnRock:'Rock',
+    gnRockTitle:(y)=> `of the list is rock in ${y}`,
+    gnRockSub:(p,y)=> `${p}% in ${y} · rock = all rock subgenres combined`,
+    gnRockWhole:'The whole list',
+    gnRockInside:'Within rock',
+    gnChartTitle:'Share per genre',
+    gnAxis:'Share of the list',
+    gnTableTitle:(y)=> `Genres in ${y}`,
+    gnThGenre:'Genre', gnThSongs:(y)=> `Songs ${y}`, gnThShare:'Share', gnThChange:(y)=> `Since ${y}`,
+    gnTopSongs:(y)=> `Highest ranked in ${y}`,
+    gnUnknown:'Unknown',
+    gnUnknownNote:(n,y)=> `${n} songs in ${y} have no genre: the artist wasn't found in MusicBrainz or has no genre tags. They are left out of the percentages.`,
+    gnNoData:'No genre data available yet.',
+
+    // vocals
+    zgKicker:'Vocals', zgTitle:'Who is singing?',
+    zgIntro:'How often do you hear a woman sing in the Snob 2000? Below you can see how many songs are sung by men, by women or by both together, how that differs between the top and the rest of the list, and how it has changed over the years. At the bottom are the highest-ranked songs per group.',
+    zgKpiFemale:(y)=> `songs with female vocals in ${y}`,
+    zgKpiChange:(up,y)=> up? `more female singers than in ${y}` : `fewer female singers than in ${y}`,
+    zgKpiChangeSub:(a,b)=> `from ${a}% to ${b}% of the songs`,
+    zgKpiTop:(y)=> `female vocals in the ${y} top 100`,
+    zgWhole:(y)=> `The whole list in ${y}`,
+    zgBands:(y)=> `By part of the list in ${y}`,
+    zgChartTitle:'Female, mixed and instrumental per edition',
+    zgTableTitle:(y)=> `Highest ranked in ${y}`,
+    zgPrelim:(n,y)=> `Provisional: for ${n} songs in ${y} the vocals are still unknown; they are left out of the percentages.`,
+
+    // origin & language
+    hkKicker:'Origin & language', hkTitle:'Where does the music come from?',
+    hkIntro:'The Snob 2000 is mostly American and British, and almost entirely in English. Below you can see which other countries the music comes from and in which languages it is sung. Switch off the US and UK, or English, to see what lies behind them.',
+    hkKpiUsUk:(y)=> `from the US or UK in ${y}`,
+    hkKpiNlBe:(y)=> `from the Netherlands or Belgium in ${y}`,
+    hkKpiCountries:(y)=> `countries in the ${y} list`,
+    hkKpiNonEn:(y)=> `not sung in English in ${y}`,
+    hkCountriesTitle:(y)=> `Countries in ${y}`,
+    hkHideUsUk:'Hide US and UK',
+    hkCountryTrend:'Share per country per edition',
+    hkOther:'Other',
+    hkLangTitle:(y)=> `Languages in ${y}`,
+    hkHideEn:'Hide English',
+    hkLangTrend:'Non-English songs per edition',
+    zgCoverage:(n,tot)=> `based on ${n} of ${tot} songs`,
+    hkNlSongs:(y)=> `Highest ranked Dutch-language songs in ${y}`,
+    hkPrelimCountry:(n,y)=> `For ${n} songs in ${y} the country is still unknown.`,
+    hkPrelimLang:(n,y)=> `For ${n} songs in ${y} the language is still unknown; instrumentals are left out.`,
+    nSongsShort:(n)=> `${n} songs`,
 
     thArtist:'Artist', thTitle:'Title', thYear:'Year', thEdition:'Edition', thPosition:'Position', thTrend:'Trend',
     labelEdition:'EDITION',
@@ -160,10 +283,21 @@ const STRINGS = {
     kpiRecord:'Record: most years listed',
     andMore:(n)=> ` + ${n} more`,
     kpiNew:(y)=> `New entries in ${y}`,
+    kpiTopNew:(y)=> `Highest new entry in ${y}`,
+    ovThisYear:(y)=> `<em>${y}</em>`,
+    ovAllYears:(n)=> `<em>${n}</em> years of <em>SNOB</em>`,
+    kpiRock:(y)=> `of the list is rock in ${y}`,
+    kpiFemale:(y)=> `of the songs have a female singer in ${y}`,
+    kpiNotUsUk:(y)=> `of the songs are not from the US or UK in ${y}`,
+    kpiRockSub:(p,y)=> `${p}% in ${y}`,
+    kpiGoto:(tab)=> `Go to ${tab}`,
     kpiTopRelease:'Release year with the most songs across all editions',
     nSongs:(n)=> `${n} songs`,
     turnoverTitle:'Turnover per edition', turnoverTag:'new entries',
-    top5Title:'Current top 5',
+    hofHomeTag:(n,y)=> `${n} songs were in all ${y} editions`,
+    hofHomeAll:(n)=> `See all ${n} →`,
+    top5Title:'Current top 10',
+    top10All:'See the whole list →',
     bestDebutTitle:'Best debut ever',
     enteredIn:(y)=> `entered in ${y}`,
     bestDebutNote:(y)=> `Highest-ever new entry since records began (${y}). More debuts under New entries.`,
@@ -188,6 +322,7 @@ const STRINGS = {
     toastArtistPartial:(a,n,skipped)=> `Added ${n} song${n===1?'':'s'} by ${a}; ${skipped} left out because the maximum is ten.`,
     toastArtistNone:(a)=> `No songs by ${a} added: they're already in, or the maximum of ten is reached.`,
     zkClear:'Clear all',
+    zkTop5:(y)=> `Top 5 of ${y}`,
     toastAdded:(t)=> `${t} has been added to the 'Search & Compare' page.`,
     axisPosition:'Position (1 = highest)',
 
@@ -273,20 +408,46 @@ const TABS = [
   {id:'zoeken', key:'tabZoeken'},
   {id:'artiesten', key:'tabArtiesten'},
   {id:'decennia', key:'tabDecennia'},
+  {id:'genres', key:'tabGenres'},
+  {id:'zang', key:'tabZang'},
+  {id:'herkomst', key:'tabHerkomst'},
   {id:'jaaroverzicht', key:'tabJaaroverzicht'},
 ];
+// Main navigation: groups with more than one tab get a second row of sub-tabs.
+const TAB_GROUPS = [
+  {id:'overzicht', tabs:['overzicht']},
+  {id:'lijst', key:'grpLijst', tabs:['halloffame','stijgers','nieuw','jaaroverzicht']},
+  {id:'zoeken', tabs:['zoeken'], shortKey:'grpZoekenShort'},
+  {id:'artiesten', tabs:['artiesten']},
+  {id:'achtergrond', key:'grpAchtergrond', tabs:['genres','zang','herkomst','decennia']},
+];
+const groupOf = (tabId)=> TAB_GROUPS.find(g=> g.tabs.includes(tabId));
+const groupLabel = (g)=> g.key? t(g.key) : t(TABS.find(x=> x.id===g.tabs[0]).key);
+const tabLabel = (id)=> t(TABS.find(x=> x.id===id).key);
 
 const nav = document.getElementById('nav');
 const main = document.getElementById('main');
 let rendered = {};
 let activeTab = null;
 
-TABS.forEach(t=>{
+const navMain = document.createElement('div'); navMain.className = 'nav-main';
+const navSub = document.createElement('div'); navSub.className = 'nav-sub';
+nav.append(navMain, navSub);
+const lastInGroup = {};   // remember the sub-tab last opened per group
+TAB_GROUPS.forEach(g=>{
   const btn = document.createElement('button');
-  btn.dataset.tab = t.id;
-  btn.addEventListener('click', ()=> activate(t.id));
-  nav.appendChild(btn);
-
+  btn.dataset.group = g.id;
+  btn.addEventListener('click', ()=> activate(lastInGroup[g.id] || g.tabs[0]));
+  navMain.appendChild(btn);
+});
+function drawSubNav(){
+  const g = groupOf(activeTab);
+  navSub.hidden = !g || g.tabs.length < 2;
+  if(navSub.hidden){ navSub.innerHTML = ''; return; }
+  navSub.innerHTML = g.tabs.map(id=> `<button type="button" data-tab="${id}" class="${id===activeTab?'active':''}">${esc(tabLabel(id))}</button>`).join('');
+}
+navSub.addEventListener('click', (e)=>{ const b = e.target.closest('[data-tab]'); if(b) activate(b.dataset.tab); });
+TABS.forEach(t=>{
   const panel = document.createElement('section');
   panel.className = 'panel';
   panel.id = 'panel-'+t.id;
@@ -295,10 +456,33 @@ TABS.forEach(t=>{
 
 function activate(id){
   activeTab = id;
-  document.querySelectorAll('nav button').forEach(b=> b.classList.toggle('active', b.dataset.tab===id));
+  const g = groupOf(id); lastInGroup[g.id] = id;
+  navMain.querySelectorAll('button').forEach(b=> b.classList.toggle('active', b.dataset.group===g.id));
+  drawSubNav();
+  navSub.querySelector('.active')?.scrollIntoView({block:'nearest', inline:'nearest'});
   document.querySelectorAll('section.panel').forEach(p=> p.classList.toggle('active', p.id==='panel-'+id));
   if(!rendered[id]){ RENDERERS[id](); rendered[id]=true; }
   window.scrollTo({top:0, behavior:'instant'});
+  // keep the address bar shareable: ?tab=<id> (overview is the default, so no param)
+  const u = new URL(location.href);
+  if(id==='overzicht') u.searchParams.delete('tab'); else u.searchParams.set('tab', id);
+  u.searchParams.delete('t');
+  history.replaceState(null, '', u);
+}
+
+/* ---------- direct links: ?tab=genres (also ?t=genre, and English or Dutch names) ---------- */
+const TAB_ALIASES = {
+  overview:'overzicht', hof:'halloffame', 'hall-of-fame':'halloffame', fame:'halloffame',
+  risers:'stijgers', 'stijgers-dalers':'stijgers', new:'nieuw', nieuwkomers:'nieuw', newcomers:'nieuw',
+  zoek:'zoeken', search:'zoeken', compare:'zoeken', vergelijk:'zoeken', artists:'artiesten',
+  jaartallen:'decennia', years:'decennia', 'release-years':'decennia', genre:'genres', vocals:'zang', gender:'zang', 'wie-zingt':'zang', origin:'herkomst', country:'herkomst', countries:'herkomst', language:'herkomst', taal:'herkomst', land:'herkomst',
+  year:'jaaroverzicht', 'year-by-year':'jaaroverzicht',
+};
+function tabFromUrl(){
+  const p = new URLSearchParams(location.search);
+  const raw = (p.get('tab') || p.get('t') || '').toLowerCase().trim();
+  const id = TAB_ALIASES[raw] || raw;
+  return TABS.some(x=> x.id===id) ? id : 'overzicht';
 }
 
 /* ---------- static page text + language switch ---------- */
@@ -316,7 +500,11 @@ function applyStaticText(){
     b.classList.toggle('active', on);
     b.setAttribute('aria-pressed', on);
   });
-  nav.querySelectorAll('button').forEach(b=> b.textContent = t(TABS.find(x=>x.id===b.dataset.tab).key));
+  navMain.querySelectorAll('button').forEach(b=>{
+    const g = TAB_GROUPS.find(g=> g.id===b.dataset.group);
+    b.innerHTML = g.shortKey? `<span class="lbl-long">${esc(groupLabel(g))}</span><span class="lbl-short">${esc(t(g.shortKey))}</span>` : esc(groupLabel(g));
+  });
+  if(activeTab) drawSubNav();
 }
 
 function setLang(lang){
@@ -325,7 +513,7 @@ function setLang(lang){
   try { localStorage.setItem('snob-lang', lang); } catch(e){}
   // throw away every rendered panel (and its charts) so it is rebuilt in the new language on next view
   document.querySelectorAll('section.panel canvas').forEach(c=> Chart.getChart(c)?.destroy());
-  compareChartObj = null; decadeChartObj = null;
+  compareChartObj = null; decadeChartObj = null; genreChartObj = null;
   document.querySelectorAll('section.panel').forEach(p=> p.innerHTML='');
   rendered = {};
   applyStaticText();
@@ -341,7 +529,9 @@ function addBtnHtml(id){
 }
 document.addEventListener('click', (e)=>{
   const btn = e.target.closest('[data-add]');
-  if(btn) addCompare(parseInt(btn.dataset.add));
+  if(!btn) return;
+  if(top5On) setTop5(false);   // first own pick replaces the default top 5
+  addCompare(parseInt(btn.dataset.add));
 });
 
 let toastTimer = null;
@@ -366,7 +556,6 @@ function renderOverzicht(){
   const all14 = SONGS.filter(s=> chartedYearsList(s).length === YEARS.length);
   const artistCounts = new Map();
   SONGS.forEach(s=>{ const k=s.a.trim().toLowerCase(); artistCounts.set(k, (artistCounts.get(k)||0)+1); });
-  const oneHitArtists = Array.from(artistCounts.values()).filter(c=>c===1).length;
 
   let recordHolder = SONGS[0], recordCount = 0;
   SONGS.forEach(s=>{ const c = chartedYearsList(s).length; if(c>recordCount){recordCount=c; recordHolder=s;} });
@@ -382,18 +571,11 @@ function renderOverzicht(){
     if(!bestDebut || pos < bestDebut.pos){ bestDebut = {song:s, year:firstYear, pos}; }
   });
 
-  // newcomers per year (turnover)
-  const turnoverYears = YEARS.slice(1);
-  const turnover = turnoverYears.map(y=>{
-    let count=0;
-    SONGS.forEach(s=>{
-      if(posIn(s,y)===null) return;
-      const earlierCharted = YEARS.filter(yy=> yy<y).some(yy=> isNum(posIn(s,yy)));
-      if(!earlierCharted) count++;
-    });
-    return count;
-  });
-  const newThisYear = turnover[turnover.length-1];
+  const newThisYear = newcomersPerYear().at(-1);
+
+  // highest new entry: best-placed song in the current list that never charted before
+  const topNew = SONGS.filter(s=> isNum(posIn(s,CUR_YEAR)) && !YEARS.some(yy=> yy < CUR_YEAR && isNum(posIn(s,yy))))
+    .sort((a,b)=> posIn(a,CUR_YEAR)-posIn(b,CUR_YEAR))[0];
 
   // biggest riser of current year
   const prevY = CUR_YEAR - 1;
@@ -407,7 +589,7 @@ function renderOverzicht(){
   });
 
   // current top 5
-  const top5 = SONGS.filter(s=> isNum(posIn(s,CUR_YEAR))).sort((a,b)=> posIn(a,CUR_YEAR)-posIn(b,CUR_YEAR)).slice(0,5);
+  const top10 = SONGS.filter(s=> isNum(posIn(s,CUR_YEAR))).sort((a,b)=> posIn(a,CUR_YEAR)-posIn(b,CUR_YEAR)).slice(0,10);
 
   // release year with the most songs
   const releaseYearCounts = new Map();
@@ -421,28 +603,41 @@ function renderOverzicht(){
       <h2>${t('ovTitle')}</h2>
       <p>${t('ovIntro', fmtNum(totalSongs), CUR_YEAR)}</p>
     </div>
-    <div class="kpi-grid">
-      <div class="kpi"><div class="num">${fmtNum(totalSongs)}</div><div class="label">${t('kpiUnique')}</div><div class="sub">${YEARS[0]} &ndash; ${CUR_YEAR}</div></div>
-      <div class="kpi"><div class="num">${fmtNum(all14.length)}</div><div class="label">${t('kpiAllYears', YEARS.length)}</div></div>
-      <div class="kpi"><div class="num">${fmtNum(artistCounts.size)}</div><div class="label">${t('kpiArtists')}</div></div>
-      <div class="kpi"><div class="num">${fmtNum(oneHitArtists)}</div><div class="label">${t('kpiOneHit')}</div></div>
-      <div class="kpi"><div class="num">${recordCount}<small> ${t('yrsShort')}</small></div><div class="label">${t('kpiRecord')}</div><div class="sub">${esc(songLabel(recordHolder))}${all14.length>1 ? t('andMore', all14.length-1) : ''}</div></div>
-      <div class="kpi"><div class="num">${fmtNum(newThisYear)}</div><div class="label">${t('kpiNew', CUR_YEAR)}</div></div>
-      ${topReleaseYear ? `<div class="kpi"><div class="num">${topReleaseYear.year}</div><div class="label">${t('kpiTopRelease')}</div><div class="sub">${t('nSongs', fmtNum(topReleaseYear.count))}</div></div>` : ''}
+    <h3 class="kpi-group-title"><span>${t('ovThisYear', CUR_YEAR)}</span></h3>
+    <div class="kpi-grid kpi-grid-5">
+      ${kpiTile('nieuw', `<div class="num">${fmtNum(newThisYear)}</div><div class="label">${t('kpiNew', CUR_YEAR)}</div>`)}
+      ${topNew ? kpiTile('nieuw', `<div class="num"><small>#</small>${posIn(topNew,CUR_YEAR)}</div><div class="label">${t('kpiTopNew', CUR_YEAR)}</div><div class="sub">${esc(songLabel(topNew))}</div>`) : ''}
+      ${rockTile()}
+      ${metaTiles()}
+    </div>
+    <h3 class="kpi-group-title"><span>${t('ovAllYears', YEARS.length)}</span></h3>
+    <div class="kpi-grid kpi-grid-5">
+      ${kpiTile('zoeken', `<div class="num">${fmtNum(totalSongs)}</div><div class="label">${t('kpiUnique')}</div><div class="sub">${YEARS[0]} &ndash; ${CUR_YEAR}</div>`)}
+      ${kpiTile('artiesten', `<div class="num">${fmtNum(artistCounts.size)}</div><div class="label">${t('kpiArtists')}</div>`)}
+      ${kpiTile('halloffame', `<div class="num">${fmtNum(all14.length)}</div><div class="label">${t('kpiAllYears', YEARS.length)}</div>`)}
+      ${kpiTile('halloffame', `<div class="num">${recordCount}<small> ${t('yrsShort')}</small></div><div class="label">${t('kpiRecord')}</div><div class="sub">${esc(songLabel(recordHolder))}${all14.length>1 ? t('andMore', all14.length-1) : ''}</div>`)}
+      ${topReleaseYear ? kpiTile('decennia', `<div class="num">${topReleaseYear.year}</div><div class="label">${t('kpiTopRelease')}</div><div class="sub">${t('nSongs', fmtNum(topReleaseYear.count))}</div>`) : ''}
     </div>
 
     <div class="grid-2">
       <div class="card">
-        <h3>${t('turnoverTitle')} <span class="tag">${t('turnoverTag')}</span></h3>
-        <canvas id="turnoverChart" height="220"></canvas>
+        <h3>${t('tabHallOfFame')} <span class="tag">${t('hofHomeTag', all14.length, YEARS.length)}</span></h3>
+        <table class="hof-home">
+          <tbody>
+          ${[...all14].sort((a,b)=> (currentRank(a)?.pos ?? 9999) - (currentRank(b)?.pos ?? 9999)).slice(0,10).map(s=>
+            `<tr><td class="rank">${posIn(s,CUR_YEAR) ?? '—'}</td><td class="artist-name">${esc(s.a)}</td><td class="title-name">${esc(s.t)}</td><td class="mono">${s.y ?? '—'}</td>${addBtnHtml(s.id)}</tr>`).join('')}
+          </tbody>
+        </table>
+        <button type="button" class="card-more" data-goto="halloffame">${t('hofHomeAll', all14.length)}</button>
       </div>
       <div class="card">
         <h3>${t('top5Title')} <span class="tag">${CUR_YEAR}</span></h3>
         <table>
           <tbody>
-          ${top5.map(s=> `<tr><td class="rank">${posIn(s,CUR_YEAR)}</td><td class="artist-name">${esc(s.a)}</td><td class="title-name">${esc(s.t)}</td>${addBtnHtml(s.id)}</tr>`).join('')}
+          ${top10.map(s=> `<tr><td class="rank">${posIn(s,CUR_YEAR)}</td><td class="artist-name">${esc(s.a)}</td><td class="title-name">${esc(s.t)}</td><td class="mono">${s.y ?? '—'}</td>${addBtnHtml(s.id)}</tr>`).join('')}
           </tbody>
         </table>
+        <button type="button" class="card-more" data-goto="jaaroverzicht">${t('top10All')}</button>
       </div>
     </div>
 
@@ -473,18 +668,27 @@ function renderOverzicht(){
       </div>
     </div>
   `;
-
-  new Chart(document.getElementById('turnoverChart'), {
-    type:'bar',
-    data:{ labels:turnoverYears, datasets:[{
-      label:t('newEntries'), data:turnover, backgroundColor:'#c80000', borderRadius:4, maxBarThickness:38
-    }]},
-    options:{ locale:t('locale'), plugins:{legend:{display:false}}, scales:{ y:{ grid:{color:'#eee6da'} }, x:{grid:{display:false}} } }
-  });
 }
 
 /* ============ 2. ZOEKEN & VERGELIJK ============ */
-let compareList = [];
+// The compare page opens with the current top 5 (checkbox "Top 5 van <jaar>"). A "+" elsewhere
+// replaces that default selection, so there is room for the songs you pick yourself.
+const top5Ids = ()=> SONGS.filter(s=> isNum(posIn(s,CUR_YEAR))).sort((a,b)=> posIn(a,CUR_YEAR)-posIn(b,CUR_YEAR)).slice(0,5).map(s=> s.id);
+let top5On = true;
+let compareList = top5Ids();
+function setTop5(on){
+  top5On = on;
+  const ids = top5Ids();
+  if(on){
+    const add = ids.filter(id=> !compareList.includes(id)).slice(0, MAX_COMPARE - compareList.length);
+    compareList = [...add, ...compareList];
+  } else {
+    compareList = compareList.filter(id=> !ids.includes(id));
+  }
+  const cb = document.getElementById('top5Toggle');
+  if(cb) cb.checked = on;
+  renderChips(); renderCompareChart();
+}
 function renderZoeken(){
   const panel = document.getElementById('panel-zoeken');
   panel.innerHTML = `
@@ -494,6 +698,7 @@ function renderZoeken(){
       <p>${t('zkIntro')}</p>
     </div>
     <div class="card">
+      <label class="top5-toggle"><input type="checkbox" id="top5Toggle" ${top5On?'checked':''}><span>${t('zkTop5', CUR_YEAR)}</span></label>
       <div class="controls">
         <div class="search-box">
           <input type="text" id="searchInput" placeholder="${esc(t('zkPlaceholder'))}" autocomplete="off">
@@ -536,6 +741,7 @@ function renderZoeken(){
     input.value=''; results.classList.remove('show');
   });
 
+  document.getElementById('top5Toggle').addEventListener('change', (e)=> setTop5(e.target.checked));
   renderChips(); renderCompareChart();
 }
 function addCompare(id){
@@ -584,7 +790,7 @@ function renderChips(){
     c.addEventListener('mouseleave', ()=> highlightCompare(null));
   });
   const clear = chips.querySelector('.chip-clear');
-  if(clear) clear.addEventListener('click', ()=>{ compareList=[]; renderChips(); renderCompareChart(); });
+  if(clear) clear.addEventListener('click', ()=>{ compareList=[]; setTop5(false); });
 }
 let compareChartObj = null;
 // Fade every line except the hovered one, so 10 lines stay readable.
@@ -630,6 +836,26 @@ function renderCompareChart(){
 }
 
 /* ============ 3. HALL OF FAME ============ */
+// Small line chart of a song's position over all editions: higher = better, log scale so that
+// 861 → 17 and 20 → 3 both read clearly. Gaps for years it was not listed; exact positions on hover.
+function rankSparkSvg(song, w=150, h=30){
+  const pos = YEARS.map(y=> posIn(song,y));
+  const known = pos.filter(p=> p!==null);
+  if(!known.length) return '';
+  const lg = (p)=> Math.log10(p);
+  const lo = lg(Math.min(...known)), hi = lg(Math.max(...known)), span = (hi-lo) || 1;
+  const x = (i)=> (3 + i/(YEARS.length-1)*(w-6)).toFixed(1);
+  const y = (p)=> (3 + (lg(p)-lo)/span*(h-6)).toFixed(1);
+  const segs = []; let cur = [];
+  pos.forEach((p,i)=>{ if(p===null){ if(cur.length) segs.push(cur); cur=[]; } else cur.push(`${x(i)},${y(p)}`); });
+  if(cur.length) segs.push(cur);
+  const li = pos.length-1, lastP = pos[li];
+  const tip = YEARS.map((yr,i)=> `${yr}: ${pos[i] ?? '–'}`).join('\n');
+  return `<svg class="rank-spark" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${esc(tip.replace(/\n/g,', '))}"><title>${esc(tip)}</title>`
+    + segs.map(sg=> sg.length>1? `<polyline points="${sg.join(' ')}" fill="none" stroke="#c80000" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>` : `<circle cx="${sg[0].split(',')[0]}" cy="${sg[0].split(',')[1]}" r="1.6" fill="#c80000"/>`).join('')
+    + (lastP!==null? `<circle cx="${x(li)}" cy="${y(lastP)}" r="3" fill="#c80000"/>` : '')
+    + `</svg>`;
+}
 function renderHallOfFame(){
   const panel = document.getElementById('panel-halloffame');
   const all14 = SONGS.filter(s=> chartedYearsList(s).length === YEARS.length)
@@ -649,8 +875,7 @@ function renderHallOfFame(){
           <tbody>
           ${all14.map(s=>{
             const cr = currentRank(s);
-            const spark = YEARS.map(y=> posIn(s,y) ?? '--').join(',');
-            return `<tr><td class="rank">${cr?cr.pos:'—'}</td><td class="artist-name">${esc(s.a)}</td><td class="title-name title-narrow">${esc(s.t)}</td><td class="mono">${s.y??'—'}</td><td class="mono verloop-col">${spark}</td>${addBtnHtml(s.id)}</tr>`;
+            return `<tr><td class="rank">${cr?cr.pos:'—'}</td><td class="artist-name">${esc(s.a)}</td><td class="title-name">${esc(s.t)}</td><td class="mono">${s.y??'—'}</td><td class="spark-col">${rankSparkSvg(s)}</td>${addBtnHtml(s.id)}</tr>`;
           }).join('') || `<tr><td colspan="6" style="color:#a19c8e;">${t('hofNone')}</td></tr>`}
           </tbody>
         </table>
@@ -704,6 +929,10 @@ function drawStijgers(){
 }
 
 /* ============ 5. NIEUWKOMERS ============ */
+// Number of songs per edition that had never been listed before (from the 2nd edition on).
+function newcomersPerYear(){
+  return YEARS.slice(1).map(y=> SONGS.filter(s=> posIn(s,y)!==null && !YEARS.some(yy=> yy<y && isNum(posIn(s,yy)))).length);
+}
 function renderNieuw(){
   const panel = document.getElementById('panel-nieuw');
   const selectableYears = YEARS.slice(1);
@@ -725,6 +954,10 @@ function renderNieuw(){
       <h2>${t('nwTitle')}</h2>
       <p>${t('nwIntro')}</p>
     </div>
+    <div class="card">
+      <h3>${t('turnoverTitle')} <span class="tag">${t('turnoverTag')}</span></h3>
+      <canvas id="turnoverChart" height="90"></canvas>
+    </div>
     <div class="controls">
       <label class="mono" style="font-size:12px;color:#8a8578;">${t('labelEdition')}</label>
       <select id="yearSelectNew">${[...selectableYears].reverse().map(y=> `<option value="${y}" ${y===CUR_YEAR?'selected':''}>${y}</option>`).join('')}</select>
@@ -742,6 +975,13 @@ function renderNieuw(){
       </div>
     </div>
   `;
+  new Chart(document.getElementById('turnoverChart'), {
+    type:'bar',
+    data:{ labels:YEARS.slice(1), datasets:[{
+      label:t('newEntries'), data:newcomersPerYear(), backgroundColor:'#c80000', borderRadius:4, maxBarThickness:38
+    }]},
+    options:{ locale:t('locale'), plugins:{legend:{display:false}}, scales:{ y:{ grid:{color:'#eee6da'} }, x:{grid:{display:false}} } }
+  });
   document.getElementById('yearSelectNew').addEventListener('change', drawNewcomers);
   drawNewcomers();
 }
@@ -933,10 +1173,10 @@ function renderJaaroverzicht(){
       <select id="ySel">${[...YEARS].reverse().map(y=> `<option value="${y}" ${y===CUR_YEAR?'selected':''}>${y}</option>`).join('')}</select>
       <label class="mono" style="font-size:12px;color:#8a8578;margin-left:14px;">${t('joShow')}</label>
       <select id="nSel">
-        <option value="10" selected>Top 10</option>
+        <option value="10">Top 10</option>
         <option value="25">Top 25</option>
         <option value="50">Top 50</option>
-        <option value="100">Top 100</option>
+        <option value="100" selected>Top 100</option>
         <option value="2000">${t('joFull')}</option>
       </select>
     </div>
@@ -975,6 +1215,516 @@ function drawYearOverview(){
     </table>`;
 }
 
+/* ============ GENRES ============ */
+// Raw MusicBrainz tags per artist (js/genres.js, from scripts/enrich_genres.py) are bucketed
+// into main genres. Each artist gets ONE main genre, so every edition's counts add up to its
+// list size. Rules are [keyword, genre] pairs checked in this order — specific before generic,
+// so "post-punk revival" is Post-punk (not Punk) and "blues rock" is Classic rock (not Blues).
+const GENRE_NAMES = {
+  indie:   {nl:'Indie & alternative', en:'Indie & alternative'},
+  classic: {nl:'Classic rock',        en:'Classic rock'},
+  postpunk:{nl:'Post-punk & new wave',en:'Post-punk & new wave'},
+  prog:    {nl:'Prog & art rock',     en:'Prog & art rock'},
+  folk:    {nl:'Singer-songwriter & folk', en:'Singer-songwriter & folk'},
+  grunge:  {nl:'Grunge',              en:'Grunge'},
+  metal:   {nl:'Metal',               en:'Metal'},
+  punk:    {nl:'Punk & garage',       en:'Punk & garage'},
+  electronic:{nl:'Elektronisch',      en:'Electronic'},
+  pop:     {nl:'Pop',                 en:'Pop'},
+  soul:    {nl:'Soul, blues & jazz',  en:'Soul, blues & jazz'},
+  hiphop:  {nl:'Hiphop',              en:'Hip-hop'},
+};
+const GENRE_RULES = [
+  // checked first: compound tags that would otherwise hit a broader rule below
+  ['hip hop','hiphop'], ['hip-hop','hiphop'], ['hiphop','hiphop'], ['nederhop','hiphop'], ['nederrap','hiphop'],
+  ['dance-punk','indie'], ['post-punk revival','indie'], ['alternative dance','indie'], ['power pop','indie'],
+  ['psychedelic pop','classic'], ['merseybeat','classic'], ['british invasion','classic'],
+  ['metal','metal'], ['neue deutsche h','metal'], ['stoner','metal'], ['sludge','metal'],
+  ['grunge','grunge'],
+  ['post-punk','postpunk'], ['new wave','postpunk'], ['gothic','postpunk'], ['darkwave','postpunk'], ['coldwave','postpunk'],
+  ['synth-pop','postpunk'], ['synthpop','postpunk'], ['new romantic','postpunk'],
+  ['blues rock','classic'], ['heartland','classic'], ['glam','classic'], ['hard rock','classic'], ['southern rock','classic'],
+  ['classic rock','classic'], ['rock and roll','classic'], ['rock & roll','classic'], ['roots rock','classic'],
+  ['punk','punk'], ['hardcore','punk'], ['garage','punk'], ['emo','punk'],
+  ['progressive','prog'], ['art rock','prog'], ['psychedelic','prog'], ['space rock','prog'], ['krautrock','prog'],
+  ['post-rock','prog'], ['symphonic rock','prog'], ['experimental','prog'], ['avant-garde','prog'],
+  ['singer-songwriter','folk'], ['singer/songwriter','folk'], ['folk','folk'], ['americana','folk'], ['country','folk'], ['bluegrass','folk'],
+  ['trip hop','electronic'], ['electronic','electronic'], ['electronica','electronic'], ['industrial','electronic'], ['downtempo','electronic'],
+  ['ambient','electronic'], ['techno','electronic'], ['house','electronic'], ['idm','electronic'], ['dance','electronic'], ['big beat','electronic'],
+  ['soul','soul'], ['r&b','soul'], ['rhythm and blues','soul'], ['funk','soul'], ['blues','soul'], ['jazz','soul'], ['reggae','soul'], ['gospel','soul'],
+  ['indie','indie'], ['alternative','indie'], ['britpop','indie'], ['shoegaze','indie'], ['dream pop','indie'], ['jangle','indie'], ['college rock','indie'], ['noise pop','indie'], ['noise rock','indie'],
+  ['pop','pop'],
+  ['rock','classic'],
+];
+// Tags so generic they only decide when nothing more specific is among an artist's top tags.
+const GENERIC_TAGS = new Set(['rock','pop rock','alternative rock','pop']);
+const genreOfTag = (tag)=>{ const tg = tag.toLowerCase(); if(/\brap\b/.test(tg)) return 'hiphop'; const r = GENRE_RULES.find(([kw])=> tg.includes(kw)); return r? r[1] : null; };
+const artistGenreCache = new Map();
+function artistGenre(artist){
+  if(artistGenreCache.has(artist)) return artistGenreCache.get(artist);
+  const fix = typeof SNOB_GENRE_FIX!=='undefined' && SNOB_GENRE_FIX[artist];
+  if(fix && GENRE_NAMES[fix]){ artistGenreCache.set(artist, fix); return fix; }
+  const tags = (typeof SNOB_GENRES!=='undefined' && SNOB_GENRES[artist]) || [];
+  const top = tags.slice(0, 6);
+  const pickFrom = (list)=>{ for(const tg of list){ const g = genreOfTag(tg); if(g) return g; } return null; };
+  const g = pickFrom(top.filter(tg=> !GENERIC_TAGS.has(tg.toLowerCase()))) ?? pickFrom(top);
+  artistGenreCache.set(artist, g);
+  return g;
+}
+const genreName = (g)=> g? GENRE_NAMES[g][LANG] : t('gnUnknown');
+// Main genres that together make up "rock" (the rest — folk, electronic, pop, soul — is non-rock).
+const ROCK_FAMILY = new Set(['indie','classic','postpunk','prog','grunge','metal','punk']);
+const ROCK_COLOR = '#c80000';
+// Rock share (%) of the songs with a known genre, per edition — used by the Genres tab and the Overview tile.
+// Overview tile that opens another tab when clicked.
+function kpiTile(tab, inner){
+  const name = t(TABS.find(x=> x.id===tab).key);
+  return `<button type="button" class="kpi kpi-link" data-goto="${tab}" title="${esc(t('kpiGoto', name))}" aria-label="${esc(t('kpiGoto', name))}">${inner}</button>`;
+}
+function rockTile(){
+  if(typeof SNOB_GENRES==='undefined') return '';
+  const r = rockShareByYear();
+  return kpiTile('genres', `<div class="num">${Math.round(r.at(-1))}<small>%</small></div>
+    <div class="label">${t('kpiRock', CUR_YEAR)}</div><div class="sub">${t('kpiRockSub', Math.round(r[0]), YEARS[0])}</div>`);
+}
+// Overview tiles from js/artists.js: female vocals and music from outside the US/UK.
+// Same counting as the Wie zingt / Herkomst tabs: share of the songs where it is known.
+function metaTiles(){
+  if(!hasMeta()) return '';
+  const female = countByYear(s=> metaOf(s.a).v ?? null).share.f ?? YEARS.map(()=>0);
+  const C = countByYear(s=> metaOf(s.a).c ?? null);
+  const notUsUk = YEARS.map((_,yi)=> 100 - (C.share.US?.[yi] ?? 0) - (C.share.GB?.[yi] ?? 0));
+  const tile = (tab, arr, key)=> kpiTile(tab, `<div class="num">${Math.round(arr.at(-1))}<small>%</small></div>
+    <div class="label">${t(key, CUR_YEAR)}</div><div class="sub">${t('kpiRockSub', Math.round(arr[0]), YEARS[0])}</div>`);
+  return tile('zang', female, 'kpiFemale') + tile('herkomst', notUsUk, 'kpiNotUsUk');
+}
+document.addEventListener('click', (e)=>{ const b = e.target.closest('[data-goto]'); if(b) activate(b.dataset.goto); });
+function rockShareByYear(){
+  return YEARS.map(y=>{
+    let rock = 0, known = 0;
+    SONGS.forEach(s=>{ if(!isNum(posIn(s,y))) return; const g = artistGenre(s.a); if(!g) return; known++; if(ROCK_FAMILY.has(g)) rock++; });
+    return known? rock/known*100 : 0;
+  });
+}
+function textOn(hex){ const n = parseInt(hex.slice(1),16); const l = (0.299*(n>>16) + 0.587*(n>>8&255) + 0.114*(n&255)); return l > 150 ? '#0c0c0d' : '#fff'; }
+// Narrow screens (phones): no labels beside the line chart (legend below instead), fewer table columns.
+const NARROW_MQ = window.matchMedia('(max-width: 640px)');
+NARROW_MQ.addEventListener('change', ()=>{ if(rendered.genres){ renderGenres(); } });
+let segLabelMin = 7; // % of bar width below which a segment is too narrow for its own label (set per render)
+function shareBar(parts){ // parts: [{key, label, pct, color}]
+  const SEG_LABEL_MIN = segLabelMin;
+  const small = parts.filter(p=> p.pct < SEG_LABEL_MIN && p.pct > 0);
+  return `<div class="share-bar">${parts.map(p=> `<div class="share-seg" ${p.key? `data-g="${p.key}"` : ''} data-tip="${esc(p.label)} ${fmtPct(p.pct)}%" style="flex-basis:${p.pct}%;background:${p.color};color:${textOn(p.color)}">
+    ${p.pct >= SEG_LABEL_MIN ? `<span>${esc(p.label)}</span><b>${fmtPct(p.pct,0)}%</b>` : ''}</div>`).join('')}</div>
+    ${small.length? `<div class="share-legend">${small.map(p=> `<span ${p.key? `data-g="${p.key}"` : ''}><i style="background:${p.color}"></i>${esc(p.label)} <b class="mono">${fmtPct(p.pct,0)}%</b></span>`).join('')}</div>` : ''}`;
+}
+
+let genreChartObj = null;
+let genreOpen = null; // genre whose top songs are expanded in the table
+// Fixed colour per genre, assigned by size so neighbouring bands differ (Tol muted + two extra).
+const GENRE_PALETTE = ['#332288','#CC6677','#117733','#882255','#44AA99','#DDCC77','#AA4499','#999933','#88CCEE','#6b6b6b','#b07a4f','#e07b00'];
+function genreCountsByYear(){
+  const counts = {}; // genre key (or '_unknown') -> per-year array
+  YEARS.forEach((y,yi)=>{
+    SONGS.forEach(s=>{
+      if(!isNum(posIn(s,y))) return;
+      const g = artistGenre(s.a) ?? '_unknown';
+      (counts[g] ??= YEARS.map(()=>0))[yi]++;
+    });
+  });
+  return counts;
+}
+const genreShapeSvg = (i, c)=> `<svg class="genre-swatch" viewBox="0 0 12 12" width="12" height="12" fill="${c}" stroke="${c}">${CMP_SHAPES[i % CMP_SHAPES.length].svg}</svg>`;
+const fmtPct = (v, d=1)=> v.toLocaleString(t('locale'), {minimumFractionDigits:d, maximumFractionDigits:d});
+function sparkSvg(values, color){
+  const w=110, h=26, max=Math.max(...values), min=Math.min(...values), span=(max-min)||1;
+  const pts = values.map((v,i)=> `${(i/(values.length-1)*w).toFixed(1)},${(h-2-(v-min)/span*(h-4)).toFixed(1)}`).join(' ');
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round"/></svg>`;
+}
+function renderGenres(){
+  const panel = document.getElementById('panel-genres');
+  if(typeof SNOB_GENRES==='undefined'){ panel.innerHTML = `<div class="card empty-hint">${t('gnNoData')}</div>`; return; }
+  const counts = genreCountsByYear();
+  const last = YEARS.length-1;
+  const keys = Object.keys(GENRE_NAMES).filter(g=> counts[g]).sort((a,b)=> counts[b][last] - counts[a][last]);
+  const known = YEARS.map((_,yi)=> keys.reduce((n,g)=> n + counts[g][yi], 0));
+  const share = Object.fromEntries(keys.map(g=> [g, counts[g].map((c,yi)=> known[yi]? c/known[yi]*100 : 0)]));
+  const color = Object.fromEntries(keys.map((g,i)=> [g, GENRE_PALETTE[i % GENRE_PALETTE.length]]));
+  const delta = (g)=> share[g][last] - share[g][0];
+  const riser = keys.reduce((a,b)=> delta(b) > delta(a) ? b : a);
+  const faller = keys.reduce((a,b)=> delta(b) < delta(a) ? b : a);
+  const sign = (v)=> (v>0?'+':v<0?'−':'') + fmtPct(Math.abs(v));
+  const unknown = counts._unknown?.[last] ?? 0;
+  const narrow = NARROW_MQ.matches;
+  // a segment needs ~90px for "name + %"; bar width ≈ panel width minus card padding
+  segLabelMin = Math.max(7, 90 / Math.max(240, (panel.clientWidth || 1000) - 40) * 100);
+  const rockKeys = keys.filter(g=> ROCK_FAMILY.has(g)), otherKeys = keys.filter(g=> !ROCK_FAMILY.has(g));
+  const rockCount = YEARS.map((_,yi)=> rockKeys.reduce((n,g)=> n + counts[g][yi], 0));
+  const rockShare = rockCount.map((c,yi)=> known[yi]? c/known[yi]*100 : 0);
+  const rockCard = `
+    <div class="card rock-card">
+      <div class="rock-head">
+        <div class="rock-num">${fmtPct(rockShare[last],0)}<small>%</small></div>
+        <div><div class="rock-title">${t('gnRockTitle', CUR_YEAR)}</div><div class="rock-sub mono">${t('gnRockSub', fmtPct(rockShare[0],0), YEARS[0])}</div></div>
+      </div>
+      <div class="share-label mono">${t('gnRockWhole')}</div>
+      ${shareBar([{key:null, label:t('gnRock'), pct:rockShare[last], color:ROCK_COLOR},
+                  ...otherKeys.map(g=> ({key:g, label:genreName(g), pct:share[g][last], color:color[g]}))])}
+      <div class="share-label mono">${t('gnRockInside')}</div>
+      ${shareBar(rockKeys.map(g=> ({key:g, label:genreName(g), pct: rockCount[last]? counts[g][last]/rockCount[last]*100 : 0, color:color[g]})))}
+    </div>`;
+
+  panel.innerHTML = `
+    <div class="section-head">
+      <span class="kicker">${t('gnKicker')}</span>
+      <h2>${t('gnTitle')}</h2>
+      <p>${t('gnIntro')}</p>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi"><div class="num">${fmtPct(share[keys[0]][last],0)}<small>%</small></div><div class="label">${esc(genreName(keys[0]))}</div><div class="sub">${t('gnKpiLargest', CUR_YEAR)}</div></div>
+      <div class="kpi"><div class="num">${sign(delta(riser))}<small> ${t('gnPp')}</small></div><div class="label">${esc(genreName(riser))}</div><div class="sub">${t('gnKpiRiser', YEARS[0])}</div></div>
+      <div class="kpi"><div class="num">${sign(delta(faller))}<small> ${t('gnPp')}</small></div><div class="label">${esc(genreName(faller))}</div><div class="sub">${t('gnKpiFaller', YEARS[0])}</div></div>
+    </div>
+    ${rockCard}
+    <div class="card">
+      <h3>${t('gnChartTitle')} <span class="tag">${YEARS[0]}–${CUR_YEAR}</span></h3>
+      <canvas id="genreChart" height="150"></canvas>
+      ${narrow? `<div class="genre-legend" id="genreLegend">${keys.map((g,i)=> `<button type="button" data-g="${g}">${genreShapeSvg(i, color[g])}${esc(genreName(g))} <b class="mono">${fmtPct(share[g][last],0)}%</b></button>`).join('')}</div>` : ''}
+      ${unknown? `<p class="genre-note">${t('gnUnknownNote', unknown, CUR_YEAR)}</p>` : ''}
+    </div>
+    <div class="card">
+      <h3>${t('gnTableTitle', CUR_YEAR)}</h3>
+      <div class="table-wrap genre-table-wrap">
+        <table class="genre-table">
+          <thead><tr><th>${t('gnThGenre')}</th><th class="num-col">${t('gnThSongs', CUR_YEAR)}</th><th class="num-col">${t('gnThShare')}</th><th class="num-col">${t('gnThChange', YEARS[0])}</th><th>${t('thTrend')}</th></tr></thead>
+          <tbody id="genreTbody"></tbody>
+        </table>
+      </div>
+    </div>`;
+
+  const tbody = document.getElementById('genreTbody');
+  const drawTable = ()=>{
+    const rockDelta = rockShare[last] - rockShare[0];
+    const rockRow = `<tr class="genre-group"><td><span class="genre-swatch genre-swatch-rock"></span>${t('gnRock')}</td>
+      <td class="num-col mono">${fmtNum(rockCount[last])}</td><td class="num-col mono">${fmtPct(rockShare[last])}%</td>
+      <td class="num-col mono ${rockDelta>0?'up':rockDelta<0?'down':''}">${sign(rockDelta)}</td><td>${sparkSvg(rockShare, ROCK_COLOR)}</td></tr>`;
+    tbody.innerHTML = rockRow + [...rockKeys, ...otherKeys].map(g=>{
+      const open = genreOpen===g;
+      let detail = '';
+      if(open){
+        const top = SONGS.filter(s=> isNum(posIn(s,CUR_YEAR)) && artistGenre(s.a)===g).sort((a,b)=> posIn(a,CUR_YEAR)-posIn(b,CUR_YEAR)).slice(0,10);
+        detail = `<tr class="genre-detail"><td colspan="5">
+          <div class="genre-detail-title mono">${t('gnTopSongs', CUR_YEAR)}</div>
+          <table><tbody>${top.map(s=> `<tr><td class="rank">${posIn(s,CUR_YEAR)}</td><td class="artist-name">${esc(s.a)}</td><td class="title-name">${esc(s.t)}</td>${addBtnHtml(s.id)}</tr>`).join('')}</tbody></table>
+        </td></tr>`;
+      }
+      return `<tr class="genre-row-t${open?' open':''}${ROCK_FAMILY.has(g)?' sub':''}" data-g="${g}">
+        <td>${genreShapeSvg(keys.indexOf(g), color[g])}<span class="genre-caret">${open?'▾':'▸'}</span>${esc(genreName(g))}</td>
+        <td class="num-col mono">${fmtNum(counts[g][last])}</td>
+        <td class="num-col mono">${fmtPct(share[g][last])}%</td>
+        <td class="num-col mono ${delta(g)>0?'up':delta(g)<0?'down':''}">${sign(delta(g))}</td>
+        <td>${sparkSvg(share[g], color[g])}</td></tr>${detail}`;
+    }).join('');
+    tbody.querySelectorAll('tr[data-g]').forEach(r=>{
+      r.addEventListener('click', ()=>{ genreOpen = genreOpen===r.dataset.g? null : r.dataset.g; drawTable(); });
+      r.addEventListener('mouseenter', ()=> highlightGenre(r.dataset.g));
+      r.addEventListener('mouseleave', ()=> highlightGenre(null));
+    });
+  };
+  drawTable();
+  // phone: tap a legend entry to highlight that line (tap again to clear)
+  panel.querySelectorAll('#genreLegend [data-g]').forEach(b=> b.addEventListener('click', ()=>{
+    const g = b.dataset.g, next = genreChartObj?.$hl === g ? null : g;
+    highlightGenre(next);
+    panel.querySelectorAll('#genreLegend [data-g]').forEach(x=> x.classList.toggle('on', x.dataset.g===next));
+  }));
+  panel.querySelectorAll('.share-seg[data-g], .share-legend [data-g]').forEach(seg=>{
+    seg.addEventListener('mouseenter', ()=> highlightGenre(seg.dataset.g));
+    seg.addEventListener('mouseleave', ()=> highlightGenre(null));
+  });
+
+  // Share of the (genre-known) list per edition, one line per genre; colour + point shape per genre.
+  if(genreChartObj){ genreChartObj.destroy(); genreChartObj = null; }
+  const col = (g)=> (ctx)=>{ const hl = ctx.chart.$hl ?? null; return (hl===null || hl===g)? color[g] : color[g]+'2e'; };
+  genreChartObj = new Chart(document.getElementById('genreChart'), {
+    type:'line',
+    plugins: narrow? [] : [genreEndLabels],
+    data:{ labels: YEARS, datasets: keys.map((g,i)=>{
+      const sh = CMP_SHAPES[i % CMP_SHAPES.length];
+      return { label: genreName(g), key: g, data: share[g], labelColor: readableOnWhite(color[g]),
+        borderColor:col(g), backgroundColor:col(g), pointBackgroundColor:col(g), pointBorderColor:col(g),
+        pointStyle:sh.style, pointRotation:sh.rot, pointBorderWidth:1.5, pointRadius: narrow? 2.5 : 3.5, pointHoverRadius:6,
+        borderWidth:(ctx)=> ctx.chart.$hl===g? 3.5 : 2, tension:.25 };
+    })},
+    options:{
+      locale:t('locale'),
+      interaction:{ mode:'nearest', intersect:false },
+      layout:{ padding:{ right: narrow? 4 : 190 } },
+      aspectRatio: narrow? 1.05 : 2,
+      onHover:(e, els)=> highlightGenre(els.length? keys[els[0].datasetIndex] : null),
+      scales:{
+        y:{ beginAtZero:true, ticks:{ callback:(v)=> v+'%' }, title:{display:true, text:t('gnAxis')}, grid:{color:'#eee6da'} },
+        x:{ grid:{display:false} }
+      },
+      plugins:{
+        legend:{ display:false },
+        tooltip:{ callbacks:{ label:(ctx)=> ` ${ctx.dataset.label}: ${fmtPct(ctx.raw)}% (${counts[ctx.dataset.key][ctx.dataIndex]})` } }
+      }
+    }
+  });
+}
+// Label at the end of every genre line (name + latest share), nudged apart where lines end close together.
+function readableOnWhite(hex){ // darken light colours (sand, sky blue) so label text stays legible
+  const n = parseInt(hex.slice(1),16), r=n>>16, g=n>>8&255, b=n&255;
+  const k = (0.299*r + 0.587*g + 0.114*b) > 150 ? 0.62 : 1;
+  return `rgb(${Math.round(r*k)},${Math.round(g*k)},${Math.round(b*k)})`;
+}
+const genreEndLabels = {
+  id:'genreEndLabels',
+  afterDatasetsDraw(chart){
+    const {ctx, chartArea} = chart;
+    const hl = chart.$hl ?? null;
+    const items = chart.data.datasets.map((ds,i)=>{
+      const pt = chart.getDatasetMeta(i).data.at(-1);
+      return { key: ds.key, py: pt.y, y: pt.y, x: pt.x, text: `${ds.label} ${fmtPct(ds.data.at(-1),0)}%`, color: ds.labelColor };
+    }).sort((a,b)=> a.py - b.py);
+    const GAP = 14;
+    for(let k=1;k<items.length;k++) items[k].y = Math.max(items[k].y, items[k-1].y + GAP);
+    const over = items.length? items.at(-1).y - (chartArea.bottom + 4) : 0;
+    if(over>0){ items.forEach(it=> it.y -= over); for(let k=items.length-2;k>=0;k--) items[k].y = Math.min(items[k].y, items[k+1].y - GAP); }
+    ctx.save();
+    ctx.textBaseline = 'middle';
+    items.forEach(it=>{
+      const on = hl===it.key;
+      ctx.globalAlpha = (hl===null || on)? 1 : .25;
+      const x = it.x + 14;
+      if(Math.abs(it.y - it.py) > 2){
+        ctx.strokeStyle = it.color; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(it.x + 7, it.py); ctx.lineTo(x - 3, it.y); ctx.stroke();
+      }
+      ctx.fillStyle = it.color;
+      ctx.font = `${on? 700 : 500} 12px ${Chart.defaults.font.family}`;
+      ctx.fillText(it.text, x, it.y);
+    });
+    ctx.restore();
+  }
+};
+function highlightGenre(g){
+  if(!genreChartObj || genreChartObj.$hl === g) return;
+  genreChartObj.$hl = g;
+  genreChartObj.update('none');
+  document.querySelectorAll('#genreTbody tr[data-g]').forEach(r=> r.classList.toggle('hl', r.dataset.g===g));
+}
+
+/* ============ SHARED: per-artist meta (js/artists.js) ============ */
+const hasMeta = ()=> typeof SNOB_ARTISTS !== 'undefined';
+const metaOf = (artist)=> (hasMeta() && SNOB_ARTISTS[artist]) || {};
+// sung language of one song: checked per song where available, else the artist default ('en' for US/UK/…)
+const songLang = (s)=>{ const l = (typeof SNOB_SONG_LANG !== 'undefined' && SNOB_SONG_LANG[s.id]) || metaOf(s.a).l || null; return l==='zxx'? false : l; };
+// counts[key][yearIndex] for songs in each edition, grouped by keyOf(song) (null = unknown)
+function countByYear(keyOf){
+  const counts = {}, unknown = YEARS.map(()=>0);
+  YEARS.forEach((y,yi)=> SONGS.forEach(s=>{
+    if(!isNum(posIn(s,y))) return;
+    const k = keyOf(s);
+    if(k===false) return;   // not applicable (e.g. instrumental, for language)
+    if(k==null){ unknown[yi]++; return; }
+    (counts[k] ??= YEARS.map(()=>0))[yi]++;
+  }));
+  const known = YEARS.map((_,yi)=> Object.values(counts).reduce((n,c)=> n + c[yi], 0));
+  const share = Object.fromEntries(Object.entries(counts).map(([k,c])=> [k, c.map((v,yi)=> known[yi]? v/known[yi]*100 : 0)]));
+  return { counts, unknown, known, share };
+}
+// Line chart of shares with labels beside the line ends (desktop) — same look as the Genres chart.
+function shareLineChart(canvas, keys, share, colorOf, nameOf){
+  const narrow = NARROW_MQ.matches;
+  const col = (k)=> (ctx)=>{ const hl = ctx.chart.$hl ?? null; return (hl===null || hl===k)? colorOf(k) : colorOf(k)+'2e'; };
+  const chart = new Chart(canvas, {
+    type:'line',
+    plugins: narrow? [] : [genreEndLabels],
+    data:{ labels: YEARS, datasets: keys.map((k,i)=>{
+      const sh = CMP_SHAPES[i % CMP_SHAPES.length];
+      return { label: nameOf(k), key:k, data: share[k], labelColor: readableOnWhite(colorOf(k)),
+        borderColor:col(k), backgroundColor:col(k), pointBackgroundColor:col(k), pointBorderColor:col(k),
+        pointStyle:sh.style, pointRotation:sh.rot, pointBorderWidth:1.5, pointRadius: narrow? 2.5 : 3.5, pointHoverRadius:6,
+        borderWidth:(ctx)=> ctx.chart.$hl===k? 3.5 : 2, tension:.25 };
+    })},
+    options:{
+      locale:t('locale'), aspectRatio: narrow? 1.05 : 2.4,
+      layout:{ padding:{ right: narrow? 4 : 190 } },
+      interaction:{ mode:'nearest', intersect:false },
+      onHover:(e, els)=>{ const k = els.length? keys[els[0].datasetIndex] : null; if(chart.$hl!==k){ chart.$hl = k; chart.update('none'); } },
+      scales:{ y:{ beginAtZero:true, ticks:{ callback:(v)=> v+'%' }, grid:{color:'#eee6da'} }, x:{ grid:{display:false} } },
+      plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:(ctx)=> ` ${ctx.dataset.label}: ${fmtPct(ctx.raw)}%` } } }
+    }
+  });
+  canvas.addEventListener('mouseleave', ()=>{ if(chart.$hl!=null){ chart.$hl = null; chart.update('none'); } });
+  return chart;
+}
+const lineLegend = (keys, colorOf, nameOf, last)=> NARROW_MQ.matches
+  ? `<div class="share-legend">${keys.map(k=> `<span><i style="background:${colorOf(k)}"></i>${esc(nameOf(k))} <b class="mono">${fmtPct(last(k),0)}%</b></span>`).join('')}</div>` : '';
+const songRowsHtml = (songs, year, extra=()=> '')=> songs.map(s=> `<tr><td class="rank">${posIn(s,year)}</td><td class="artist-name">${esc(s.a)}</td><td class="title-name">${esc(s.t)}</td>${extra(s)}${addBtnHtml(s.id)}</tr>`).join('');
+
+/* ============ WIE ZINGT ============ */
+const VOICES = {
+  m: {nl:'Man', en:'Male', c:'#332288'},
+  f: {nl:'Vrouw', en:'Female', c:'#CC6677'},
+  x: {nl:'Gemengd', en:'Mixed', c:'#DDCC77'},
+  i: {nl:'Instrumentaal', en:'Instrumental', c:'#44AA99'},
+  nb:{nl:'Non-binair', en:'Non-binary', c:'#AA4499'},
+};
+const voiceName = (v)=> VOICES[v][LANG];
+let zangFilter = 'f';
+function renderZang(){
+  const panel = document.getElementById('panel-zang');
+  if(!hasMeta()){ panel.innerHTML = `<div class="card empty-hint">${t('gnNoData')}</div>`; return; }
+  const last = YEARS.length-1;
+  const {counts, unknown, known, share} = countByYear(s=> metaOf(s.a).v ?? null);
+  const keys = Object.keys(VOICES).filter(v=> counts[v]);
+  const sh = (v,yi=last)=> share[v]?.[yi] ?? 0;
+  // female share per part of the 2025 list
+  const bands = [[1,100],[101,500],[501,1000],[1001,2000]];
+  const bandRows = bands.map(([a,b])=>{
+    const c = {}; let known = 0;
+    SONGS.forEach(s=>{ const p = posIn(s,CUR_YEAR); if(p===null || p<a || p>b) return; const v = metaOf(s.a).v; if(!v) return; known++; c[v]=(c[v]||0)+1; });
+    return { label:`${a}–${b}`, known, parts: keys.map(v=> ({key:null, label:voiceName(v), pct: known? (c[v]||0)/known*100 : 0, color:VOICES[v].c})) };
+  });
+  const topFemale = bandRows[0].parts.find(p=> p.label===voiceName('f'))?.pct ?? 0;
+  const change = sh('f') - sh('f',0);
+  const sign = (v)=> (v>0?'+':v<0?'−':'') + fmtPct(Math.abs(v));
+  segLabelMin = Math.max(7, 90 / Math.max(240, (panel.clientWidth || 1000) - 40) * 100);
+
+  panel.innerHTML = `
+    <div class="section-head"><span class="kicker">${t('zgKicker')}</span><h2>${t('zgTitle')}</h2><p>${t('zgIntro')}</p></div>
+    <div class="kpi-grid">
+      <div class="kpi"><div class="num">${fmtPct(sh('f'),0)}<small>%</small></div><div class="label">${t('zgKpiFemale', CUR_YEAR)}</div><div class="sub">${t('zgCoverage', known[last], known[last]+unknown[last])}</div></div>
+      <div class="kpi"><div class="num">${sign(change)}<small>%</small></div><div class="label">${t('zgKpiChange', change>=0, YEARS[0])}</div><div class="sub">${t('zgKpiChangeSub', fmtPct(sh('f',0)), fmtPct(sh('f')))}</div></div>
+      <div class="kpi"><div class="num">${fmtPct(topFemale,0)}<small>%</small></div><div class="label">${t('zgKpiTop', CUR_YEAR)}</div><div class="sub">${t('zgCoverage', bandRows[0].known, 100)}</div></div>
+    </div>
+    <div class="card">
+      <div class="share-label mono" style="margin-top:0">${t('zgWhole', CUR_YEAR)}</div>
+      ${shareBar(keys.map(v=> ({key:null, label:voiceName(v), pct:sh(v), color:VOICES[v].c})))}
+      <div class="share-label mono">${t('zgBands', CUR_YEAR)}</div>
+      ${bandRows.map(b=> `<div class="band-row"><span class="band-label mono">${b.label}</span><div class="band-bar">${shareBar(b.parts)}</div></div>`).join('')}
+    </div>
+    <div class="card">
+      <h3>${t('zgChartTitle')} <span class="tag">${YEARS[0]}–${CUR_YEAR}</span></h3>
+      <canvas id="zangChart"></canvas>
+      ${lineLegend(keys.filter(v=> v!=='m'), v=> VOICES[v].c, voiceName, v=> sh(v))}
+      ${unknown[last]? `<p class="genre-note">${t('zgPrelim', unknown[last], CUR_YEAR)}</p>` : ''}
+    </div>
+    <div class="card">
+      <h3>${t('zgTableTitle', CUR_YEAR)}</h3>
+      <div class="filter-chips" id="zangChips">${['f','x','i','nb','m'].filter(v=> counts[v]).map(v=> `<button type="button" data-v="${v}"><i style="background:${VOICES[v].c}"></i>${voiceName(v)}</button>`).join('')}</div>
+      <div class="table-wrap"><table><tbody id="zangTbody"></tbody></table></div>
+    </div>`;
+  const lineKeys = keys.filter(v=> v!=='m');
+  shareLineChart(document.getElementById('zangChart'), lineKeys, share, v=> VOICES[v].c, voiceName);
+  const drawTable = ()=>{
+    if(!counts[zangFilter]) zangFilter = keys.find(v=> v!=='m') ?? 'm';
+    panel.querySelectorAll('#zangChips [data-v]').forEach(b=> b.classList.toggle('on', b.dataset.v===zangFilter));
+    const songs = SONGS.filter(s=> isNum(posIn(s,CUR_YEAR)) && metaOf(s.a).v===zangFilter).sort((a,b)=> posIn(a,CUR_YEAR)-posIn(b,CUR_YEAR)).slice(0,25);
+    document.getElementById('zangTbody').innerHTML = songRowsHtml(songs, CUR_YEAR);
+  };
+  panel.querySelectorAll('#zangChips [data-v]').forEach(b=> b.addEventListener('click', ()=>{ zangFilter = b.dataset.v; drawTable(); }));
+  drawTable();
+}
+
+/* ============ HERKOMST & TAAL ============ */
+const COUNTRY_COLORS = { US:'#332288', GB:'#CC6677', NL:'#e07b00', BE:'#117733', CA:'#88CCEE', AU:'#999933', IE:'#44AA99', DE:'#882255', SE:'#AA4499', FR:'#DDCC77', _other:'#9b958a' };
+const EXTRA_COLORS = ['#6699CC','#AA4466','#4477AA','#228833','#CCBB44'];
+const countryColor = (c, keys)=> COUNTRY_COLORS[c] ?? EXTRA_COLORS[keys.indexOf(c) % EXTRA_COLORS.length];
+const LANG_COLORS = { en:'#332288', nl:'#e07b00', de:'#117733', fr:'#CC6677', es:'#88CCEE', it:'#999933', tr:'#882255', ar:'#6699CC', _other:'#9b958a' };
+const regionName = (code)=> code==='_other'? t('hkOther') : (()=>{ try { return new Intl.DisplayNames([LANG], {type:'region'}).of(code); } catch(e){ return code; } })();
+const langName = (code)=> code==='_other'? t('hkOther') : (()=>{ try { const n = new Intl.DisplayNames([LANG], {type:'language'}).of(code); return n.charAt(0).toUpperCase()+n.slice(1); } catch(e){ return code; } })();
+let hkHideUsUk = false, hkHideEn = false, hkCountryChart = null, hkTrendChart = null;
+function renderHerkomst(){
+  const panel = document.getElementById('panel-herkomst');
+  if(!hasMeta()){ panel.innerHTML = `<div class="card empty-hint">${t('gnNoData')}</div>`; return; }
+  const last = YEARS.length-1;
+  const C = countByYear(s=> metaOf(s.a).c ?? null);
+  const L = countByYear(songLang);
+  const pc = (codes)=> codes.reduce((n,c)=> n + (C.share[c]?.[last] ?? 0), 0);
+  const nCountries = Object.keys(C.counts).filter(c=> C.counts[c][last]).length;
+  const nonEn = 100 - (L.share.en?.[last] ?? 0);
+  segLabelMin = Math.max(7, 90 / Math.max(240, (panel.clientWidth || 1000) - 40) * 100);
+
+  panel.innerHTML = `
+    <div class="section-head"><span class="kicker">${t('hkKicker')}</span><h2>${t('hkTitle')}</h2><p>${t('hkIntro')}</p></div>
+    <div class="kpi-grid">
+      <div class="kpi"><div class="num">${fmtPct(pc(['US','GB']),0)}<small>%</small></div><div class="label">${t('hkKpiUsUk', CUR_YEAR)}</div></div>
+      <div class="kpi"><div class="num">${fmtPct(pc(['NL','BE']),0)}<small>%</small></div><div class="label">${t('hkKpiNlBe', CUR_YEAR)}</div></div>
+      <div class="kpi"><div class="num">${nCountries}</div><div class="label">${t('hkKpiCountries', CUR_YEAR)}</div></div>
+      <div class="kpi"><div class="num">${fmtPct(nonEn,0)}<small>%</small></div><div class="label">${t('hkKpiNonEn', CUR_YEAR)}</div></div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <h3>${t('hkCountriesTitle', CUR_YEAR)}</h3>
+        <div class="controls"><label class="toggle-label"><input type="checkbox" id="hkUsUk" ${hkHideUsUk?'checked':''}> ${t('hkHideUsUk')}</label></div>
+        <div class="country-chart-wrap"><canvas id="hkCountryChart"></canvas></div>
+        ${C.unknown[last]? `<p class="genre-note">${t('hkPrelimCountry', C.unknown[last], CUR_YEAR)}</p>` : ''}
+      </div>
+      <div class="card">
+        <h3>${t('hkLangTitle', CUR_YEAR)}</h3>
+        <div class="controls"><label class="toggle-label"><input type="checkbox" id="hkEn" ${hkHideEn?'checked':''}> ${t('hkHideEn')}</label></div>
+        <div id="hkLangBar"></div>
+        <h3 style="margin-top:26px">${t('hkNlSongs', CUR_YEAR)}</h3>
+        <div class="table-wrap" style="max-height:320px"><table><tbody>${songRowsHtml(SONGS.filter(s=> isNum(posIn(s,CUR_YEAR)) && songLang(s)==='nl').sort((a,b)=> posIn(a,CUR_YEAR)-posIn(b,CUR_YEAR)).slice(0,15), CUR_YEAR)}</tbody></table></div>
+        ${L.unknown[last]? `<p class="genre-note">${t('hkPrelimLang', L.unknown[last], CUR_YEAR)}</p>` : ''}
+      </div>
+    </div>
+    <div class="card"><h3>${t('hkCountryTrend')} <span class="tag">${YEARS[0]}–${CUR_YEAR}</span></h3><canvas id="hkCountryTrend"></canvas><div id="hkCountryLegend"></div></div>
+    <div class="card"><h3>${t('hkLangTrend')} <span class="tag">${YEARS[0]}–${CUR_YEAR}</span></h3><canvas id="hkLangTrend"></canvas><div id="hkLangLegend"></div></div>`;
+
+  // countries bar chart (top 15, optionally without US/UK)
+  const drawCountries = ()=>{
+    const rows = Object.keys(C.counts).filter(c=> C.counts[c][last] && !(hkHideUsUk && (c==='US'||c==='GB')))
+      .sort((a,b)=> C.counts[b][last]-C.counts[a][last]).slice(0,15);
+    if(hkCountryChart){ hkCountryChart.destroy(); }
+    const canvas = document.getElementById('hkCountryChart');
+    canvas.parentElement.style.height = (rows.length*26 + 30) + 'px';
+    hkCountryChart = new Chart(canvas, {
+      type:'bar',
+      data:{ labels: rows.map(regionName), datasets:[{ data: rows.map(c=> C.counts[c][last]), backgroundColor: rows.map(c=> (c==='NL'||c==='BE')? '#e07b00' : '#c80000'), borderRadius:3, maxBarThickness:20 }] },
+      options:{ indexAxis:'y', maintainAspectRatio:false, locale:t('locale'),
+        plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:(ctx)=> ` ${t('nSongsShort', ctx.raw)} (${fmtPct(C.share[rows[ctx.dataIndex]][last])}%)` } } },
+        scales:{ x:{ grid:{color:'#eee6da'} }, y:{ grid:{display:false}, ticks:{ autoSkip:false } } } }
+    });
+  };
+  // language share bar (optionally without English)
+  const drawLang = ()=>{
+    const keys = Object.keys(L.counts).filter(l=> L.counts[l][last] && !(hkHideEn && l==='en')).sort((a,b)=> L.counts[b][last]-L.counts[a][last]);
+    const total = keys.reduce((n,l)=> n + L.counts[l][last], 0);
+    document.getElementById('hkLangBar').innerHTML = shareBar(keys.map(l=> ({key:null, label:langName(l), pct: total? L.counts[l][last]/total*100 : 0, color: LANG_COLORS[l] ?? '#9b958a'})));
+  };
+  document.getElementById('hkUsUk').addEventListener('change', (e)=>{ hkHideUsUk = e.target.checked; drawCountries(); drawCountryTrend(); });
+  document.getElementById('hkEn').addEventListener('change', (e)=>{ hkHideEn = e.target.checked; drawLang(); });
+  drawCountries(); drawLang();
+
+  // trends: US, UK, NL, BE + everything else; with US/UK hidden: the five largest other countries + the rest
+  const drawCountryTrend = ()=>{
+    const big = hkHideUsUk
+      ? Object.keys(C.counts).filter(c=> c!=='US' && c!=='GB').sort((a,b)=> C.counts[b][last]-C.counts[a][last]).slice(0,5)
+      : ['US','GB','NL','BE'];
+    const shown = hkHideUsUk? [...big,'US','GB'] : big;   // 'Overig' never includes the hidden countries
+    const cShare = Object.fromEntries(big.map(c=> [c, C.share[c] ?? YEARS.map(()=>0)]));
+    cShare._other = YEARS.map((_,yi)=> 100 - shown.reduce((n,c)=> n + (C.share[c]?.[yi] ?? 0), 0));
+    const cKeys = [...big, '_other'];
+    const col = (c)=> countryColor(c, cKeys);
+    hkTrendChart?.destroy();
+    const old = document.getElementById('hkCountryTrend'), canvas = document.createElement('canvas');
+    canvas.id = 'hkCountryTrend'; old.replaceWith(canvas);   // fresh canvas: no stale hover listeners
+    hkTrendChart = shareLineChart(canvas, cKeys, cShare, col, regionName);
+    document.getElementById('hkCountryLegend').innerHTML = lineLegend(cKeys, col, regionName, c=> cShare[c][last]);
+  };
+  drawCountryTrend();
+  const lKeys = Object.keys(L.counts).filter(l=> l!=='en' && L.counts[l].some(v=> v>0))
+    .sort((a,b)=> L.counts[b][last]-L.counts[a][last]).slice(0,5);
+  const lShare = Object.fromEntries(lKeys.map(l=> [l, L.share[l]]));
+  shareLineChart(document.getElementById('hkLangTrend'), lKeys, lShare, l=> LANG_COLORS[l] ?? '#9b958a', langName);
+  document.getElementById('hkLangLegend').innerHTML = lineLegend(lKeys, l=> LANG_COLORS[l] ?? '#9b958a', langName, l=> lShare[l][last]);
+}
+
 /* ============ INIT ============ */
 const RENDERERS = {
   overzicht: renderOverzicht,
@@ -984,7 +1734,10 @@ const RENDERERS = {
   nieuw: renderNieuw,
   artiesten: renderArtiesten,
   decennia: renderDecennia,
+  genres: renderGenres,
+  zang: renderZang,
+  herkomst: renderHerkomst,
   jaaroverzicht: renderJaaroverzicht,
 };
 applyStaticText();
-activate('overzicht');
+activate(tabFromUrl());
