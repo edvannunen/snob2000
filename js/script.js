@@ -103,7 +103,7 @@ const STRINGS = {
 
     // overzicht
     ovKicker:'Snapshot', ovTitle:'Overzicht',
-    ovIntro:(n,y)=> `De lijst in cijfers: van alle ${n} nummers die ooit in de SNOB 2000 stonden tot de nieuwste ontwikkelingen in editie ${y}.`,
+    ovIntro:(y0,y)=> `Van de allereerste Snob 2000 in ${y0} tot de lijst van ${y}: zo heeft de lijst zich door de jaren heen ontwikkeld. Welke nummers kwamen er nieuw bij, welke staan trots in de Hall of Fame, en wie maakten de mooiste entree of de grootste sprong omhoog?`,
     kpiUnique:'Unieke nummers ooit genoteerd',
     kpiAllYears:(n)=> `Nummers alle ${n} jaar genoteerd`,
     kpiArtists:'Unieke artiesten',
@@ -158,13 +158,14 @@ const STRINGS = {
 
     // hall of fame
     hofKicker:'De legendes',
-    hofIntro:(n)=> `Nummers die zich al ${n} jaar op rij weten te handhaven.`,
+    hofIntro:(n)=> `De lijstwinnaars en de nummers die door hun plaats in alle ${n} jaren van de Snob 2000 tot de Hall of Fame behoren.`,
+    hofWinTitle:(a,b)=> `Alle Snob 2000 lijstwinnaars van ${a} tot ${b}`,
     hofCardTitle:(n)=> `Alle ${n} jaar genoteerd`,
     hofNone:'Geen nummers voldoen (nog) aan dit criterium.',
 
     // stijgers
     stKicker:'Op & neer', stTitle:'Stijgers & dalers',
-    stIntro:'De grootste positieverbeteringen en -verslechteringen ten opzichte van het jaar ervoor.',
+    stIntro:'Wat zijn de grootste stijgers ten opzichte van het jaar ervoor en welke nummers lijken hard op weg naar de uitgang?',
     stRisers:'Grootste stijgers', stFallers:'Grootste dalers',
     stNoData:(a,b)=> `Geen data voor ${a}→${b}`,
 
@@ -181,10 +182,15 @@ const STRINGS = {
 
     // lijstverlaters
     vlKicker:'Uit de lijst', vlTitle:'Lijstverlaters',
-    vlIntro:'Nummers die het jaar ervoor nog in de lijst stonden en in de gekozen jaargang verdwenen. Lijstwinnaars mogen niet meer meedoen en staan hier dus niet bij. Ook een nummer dat het jaar ervoor in de Top 2000 stond, valt af; sommige komen later terug.',
+    vlIntro:'Nummers die het jaar ervoor nog in de lijst stonden en in de gekozen jaargang verdwenen. Lijstwinnaars mogen sinds 2018 sowieso niet meer meedoen. Ook een nummer dat het jaar ervoor in de Top 2000 stond, valt af; sommige komen later gelukkig weer terug.',
     vlChartTitle:'Verloop per jaargang', vlChartTag:'lijstverlaters',
     vlCardTitle:'Uit de lijst verdwenen', vlCount:(n,y)=> `${n} weg in ${y}`,
-    vlTopTitle:'Hoogste lijstverlaters ooit', vlTopTag:'top 15, alle jaargangen', vlTopNote:'Lijstwinnaars worden niet getoond',
+    vlTopTitle:'Hoogste lijstverlaters ooit', vlTopTag:'top 15, alle jaargangen', vlTopNote:'Lijstwinnaars mogen niet meer meedoen en staan hier niet bij.',
+    vwTitle:'Van Snob-winnaar naar de Top 2000', vwTag:(n,m)=> `${n} van de ${m} winnaars`,
+    vwNote:()=> 'Vanaf 2018 mogen Snob 2000 lijstwinnaars daarna niet meer meedoen. Sommigen weten de Top 2000 te bereiken.',
+    vwThWon:'Snob-winnaar', vwThT2k:'Top 2000',
+    vwEvery:(f)=> `elk jaar sinds ${f}`, vwSpan:(f,l)=> `${f}–${l}`, vwTimes:(n,f,l)=> `${n}× tussen ${f} en ${l}`,
+    vwBest:(p,y)=> `hoogste <b>#${p}</b> (${y})`, vwClimb:(p,y)=> `gestegen naar <b>#${p}</b> (${y})`,
     vlThLast:'Laatste positie', vlThNote:'',
     vlToT:(y)=> `In Top 2000 van ${y}`, vlToK:'Op de keuzelijst Top 2000', vlBack:(y)=> `Terug in ${y}`,
     vlNone:'Geen lijstverlaters gevonden', vlMore:(n)=> `+ ${n} meer (top 100 getoond)`,
@@ -287,7 +293,7 @@ const STRINGS = {
 
     // overzicht
     ovKicker:'Snapshot', ovTitle:'Overview',
-    ovIntro:(n,y)=> `The countdown in numbers: from all ${n} songs that ever made the SNOB 2000 to the latest developments in the ${y} edition.`,
+    ovIntro:(y0,y)=> `From the very first Snob 2000 in ${y0} to the ${y} list: this is how the countdown has grown over the years. Which songs are new, which proudly made the Hall of Fame, and which made the best debut or the biggest leap up?`,
     kpiUnique:'Unique songs ever listed',
     kpiAllYears:(n)=> `Songs listed in all ${n} years`,
     kpiArtists:'Unique artists',
@@ -342,13 +348,14 @@ const STRINGS = {
 
     // hall of fame
     hofKicker:'The legends',
-    hofIntro:(n)=> `Songs that have held their place for ${n} years in a row.`,
+    hofIntro:(n)=> `The list winners, and the songs that earned their place in the Hall of Fame by making all ${n} editions of the Snob 2000.`,
+    hofWinTitle:(a,b)=> `All Snob 2000 winners from ${a} to ${b}`,
     hofCardTitle:(n)=> `Listed in all ${n} years`,
     hofNone:'No songs meet this criterion (yet).',
 
     // stijgers
     stKicker:'Up & down', stTitle:'Risers & fallers',
-    stIntro:'The biggest climbs and drops in position compared with the previous year.',
+    stIntro:'Which songs climbed the most since last year, and which seem to be heading for the exit?',
     stRisers:'Biggest risers', stFallers:'Biggest fallers',
     stNoData:(a,b)=> `No data for ${a}→${b}`,
 
@@ -365,10 +372,15 @@ const STRINGS = {
 
     // lijstverlaters
     vlKicker:'Out of the list', vlTitle:'Drop-outs',
-    vlIntro:'Songs that were in the list the year before and disappeared in the chosen edition. List winners can\'t take part again, so they are left out here. A song that was in the previous year\'s Top 2000 is also excluded; some come back later.',
+    vlIntro:'Songs that were in the list the year before and disappeared in the chosen edition. Since 2018, list winners can\'t take part again anyway. A song that was in the previous year\'s Top 2000 is also excluded; luckily, some come back later.',
     vlChartTitle:'Turnover per edition', vlChartTag:'drop-outs',
     vlCardTitle:'Dropped out of the list', vlCount:(n,y)=> `${n} gone in ${y}`,
-    vlTopTitle:'Highest-ever drop-outs', vlTopTag:'top 15, all editions', vlTopNote:'List winners are not shown',
+    vlTopTitle:'Highest-ever drop-outs', vlTopTag:'top 15, all editions', vlTopNote:'List winners can\'t take part again and are not shown here.',
+    vwTitle:'From Snob winner to the Top 2000', vwTag:(n,m)=> `${n} of the ${m} winners`,
+    vwNote:()=> 'From 2018 on, Snob 2000 list winners can\'t take part again. Some go on to reach the Top 2000.',
+    vwThWon:'Snob winner', vwThT2k:'Top 2000',
+    vwEvery:(f)=> `every year since ${f}`, vwSpan:(f,l)=> `${f}–${l}`, vwTimes:(n,f,l)=> `${n}× between ${f} and ${l}`,
+    vwBest:(p,y)=> `highest <b>#${p}</b> (${y})`, vwClimb:(p,y)=> `climbing to <b>#${p}</b> (${y})`,
     vlThLast:'Last position', vlThNote:'',
     vlToT:(y)=> `In the ${y} Top 2000`, vlToK:'On the Top 2000 shortlist', vlBack:(y)=> `Back in ${y}`,
     vlNone:'No drop-outs found', vlMore:(n)=> `+ ${n} more (top 100 shown)`,
@@ -629,7 +641,7 @@ function renderOverzicht(){
     <div class="section-head">
       <span class="kicker">${t('ovKicker')}</span>
       <h2>${t('ovTitle')}</h2>
-      <p>${t('ovIntro', fmtNum(totalSongs), CUR_YEAR)}</p>
+      <p>${t('ovIntro', YEARS[0], CUR_YEAR)}</p>
     </div>
     <h3 class="kpi-group-title"><span>${t('ovThisYear', CUR_YEAR)}</span></h3>
     <div class="kpi-grid kpi-grid-5">
@@ -892,6 +904,23 @@ function rankSparkSvg(song, w=150, h=30){
     + (lastP!==null? `<circle cx="${x(li)}" cy="${y(lastP)}" r="3" fill="#c80000"/>` : '')
     + `</svg>`;
 }
+// One tile per edition with that year's #1 (Hall of Fame tab).
+const CROWN_SVG = `<svg class="win-crown" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18l-1.6-10-4.6 4.2L12 5l-2.8 7.2L4.6 8z" fill="currentColor"/><rect x="3" y="19.5" width="18" height="2" rx="1" fill="currentColor"/></svg>`;
+function winnersCard(){
+  const wins = YEARS.map(y=> ({y, s: SONGS.find(s=> posIn(s,y)===1)})).filter(w=> w.s);
+  if(!wins.length) return '';
+  return `
+    <div class="card">
+      <h3>${t('hofWinTitle', YEARS[0], CUR_YEAR)}</h3>
+      <div class="win-grid">${wins.map(({y,s})=> `
+        <div class="win-tile${y===CUR_YEAR?' win-cur':''}">
+          <div class="win-head">${CROWN_SVG}<span class="win-year">${y}</span></div>
+          <div class="artist-name">${esc(s.a)}</div>
+          <div class="title-name">${esc(s.t)}</div>
+        </div>`).join('')}
+      </div>
+    </div>`;
+}
 function renderHallOfFame(){
   const panel = document.getElementById('panel-halloffame');
   const all14 = SONGS.filter(s=> chartedYearsList(s).length === YEARS.length)
@@ -903,6 +932,7 @@ function renderHallOfFame(){
       <h2>${t('tabHallOfFame')}</h2>
       <p>${t('hofIntro', YEARS.length)}</p>
     </div>
+    ${winnersCard()}
     <div class="card">
       <h3>${t('hofCardTitle', YEARS.length)} <span class="tag">${t('nSongs', all14.length)}</span></h3>
       <div class="table-wrap hof-wrap">
@@ -1072,6 +1102,36 @@ function leaverNote(l){
   if(l.back) parts.push(`<span class="mono" style="color:#a19c8e;">${t('vlBack', l.back)}</span>`);
   return parts.join(' ');
 }
+// One line per song: "every year since 2014, highest #560 (2016)" / "since 2020, climbing to #324 (2025)".
+function top2000Summary(t2, lastList){
+  const f = t2[0][0], l = t2.at(-1)[0], n = t2.length;
+  const best = t2.reduce((a,b)=> b[1] < a[1] ? b : a);
+  const span = (l-f+1===n) ? (l===lastList ? t('vwEvery', f) : t('vwSpan', f, l)) : t('vwTimes', n, f, l);
+  const climbing = n>=3 && best[0]===l && t2.every((x,i)=> i===0 || x[1] < t2[i-1][1]);
+  return `${span}, ${climbing ? t('vwClimb', best[1], best[0]) : t('vwBest', best[1], best[0])}`;
+}
+// Snob 2000 winners that later made the Top 2000 (positions from js/top2000.js).
+function winnersTop2000Card(){
+  if(typeof SNOB_TOP2000==='undefined') return '';
+  const winners = SONGS.map(s=> ({s, won: YEARS.filter(y=> posIn(s,y)===1)})).filter(w=> w.won.length);
+  const rows = winners.filter(w=> SNOB_TOP2000[w.s.id]).sort((a,b)=> a.won[0]-b.won[0]);
+  if(!rows.length) return '';
+  const ty = SNOB_TOP2000_YEARS;
+  return `
+    <div class="card">
+      <h3>${t('vwTitle')} <span class="tag">${t('vwTag', rows.length, winners.length)}</span></h3>
+      <p class="card-note">${t('vwNote')}</p>
+      <div class="table-wrap" style="max-height:none;">
+        <table><thead><tr><th>${t('vwThWon')}</th><th>${t('thArtist')}</th><th>${t('thTitle')}</th><th>${t('vwThT2k')}</th><th></th></tr></thead>
+          <tbody>${rows.map(({s,won})=>{
+            const t2 = Object.entries(SNOB_TOP2000[s.id]).map(([y,p])=> [+y,p]);
+            return `<tr><td class="mono">${won.join(', ')}</td><td class="artist-name">${esc(s.a)}</td><td class="title-name">${esc(s.t)}</td>
+              <td title="${t2.map(([y,p])=> `${y}: #${p}`).join(' · ')}">${top2000Summary(t2, ty.at(-1))}</td>${addBtnHtml(s.id)}</tr>`;
+          }).join('')}</tbody>
+        </table>
+      </div>
+    </div>`;
+}
 function renderVerlaters(){
   const panel = document.getElementById('panel-verlaters');
   const years = YEARS.slice(1);
@@ -1085,14 +1145,16 @@ function renderVerlaters(){
     </div>
     <div class="card">
       <h3>${t('vlChartTitle')} <span class="tag">${t('vlChartTag')}</span></h3>
-      <canvas id="leaversChart" height="90"></canvas>
+      <div style="position:relative;height:clamp(240px,30vw,340px);"><canvas id="leaversChart"></canvas></div>
     </div>
+    ${winnersTop2000Card()}
     <div class="controls">
       <label class="mono" style="font-size:12px;color:#8a8578;">${t('labelEdition')}</label>
       <select id="yearSelectLeave">${[...years].reverse().map(y=> `<option value="${y}" ${y===CUR_YEAR?'selected':''}>${y}</option>`).join('')}</select>
     </div>
     <div class="card">
       <h3>${t('vlCardTitle')} <span class="tag" id="leaveCount"></span></h3>
+      <p class="card-note">${t('vlTopNote')}</p>
       <div class="table-wrap" id="leaversWrap"></div>
     </div>
     <div class="card">
@@ -1108,7 +1170,7 @@ function renderVerlaters(){
   new Chart(document.getElementById('leaversChart'), {
     type:'bar',
     data:{ labels:years, datasets:[{ label:t('tabVerlaters'), data:years.map(y=> leaversIn(y).length), backgroundColor:'#c80000', borderRadius:4, maxBarThickness:38 }]},
-    options:{ locale:t('locale'), plugins:{legend:{display:false}}, scales:{ y:{ grid:{color:'#eee6da'} }, x:{grid:{display:false}} } }
+    options:{ maintainAspectRatio:false, locale:t('locale'), plugins:{legend:{display:false}}, scales:{ y:{ grid:{color:'#eee6da'} }, x:{grid:{display:false}} } }
   });
   document.getElementById('yearSelectLeave').addEventListener('change', drawLeavers);
   drawLeavers();
