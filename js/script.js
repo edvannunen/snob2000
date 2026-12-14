@@ -1407,7 +1407,7 @@ function rockTile(){
 // Same counting as the Wie zingt / Herkomst tabs: share of the songs where it is known.
 function metaTiles(){
   if(!hasMeta()) return '';
-  const female = countByYear(s=> metaOf(s.a).v ?? null).share.f ?? YEARS.map(()=>0);
+  const female = countByYear(s=> songVoice(s)).share.f ?? YEARS.map(()=>0);
   const C = countByYear(s=> metaOf(s.a).c ?? null);
   const notUsUk = YEARS.map((_,yi)=> 100 - (C.share.US?.[yi] ?? 0) - (C.share.GB?.[yi] ?? 0));
   const tile = (tab, arr, key)=> kpiTile(tab, `<div class="num">${Math.round(arr.at(-1))}<small>%</small></div>
@@ -1638,6 +1638,7 @@ function highlightGenre(g){
 const hasMeta = ()=> typeof SNOB_ARTISTS !== 'undefined';
 const metaOf = (artist)=> (hasMeta() && SNOB_ARTISTS[artist]) || {};
 // sung language of one song: checked per song where available, else the artist default ('en' for US/UK/…)
+const songVoice = (s)=> (typeof SNOB_SONG_VOICE !== 'undefined' && SNOB_SONG_VOICE[s.id]) || metaOf(s.a).v || null;
 const songLang = (s)=>{ const l = (typeof SNOB_SONG_LANG !== 'undefined' && SNOB_SONG_LANG[s.id]) || metaOf(s.a).l || null; return l==='zxx'? false : l; };
 // counts[key][yearIndex] for songs in each edition, grouped by keyOf(song) (null = unknown)
 function countByYear(keyOf){
@@ -1697,14 +1698,14 @@ function renderZang(){
   const panel = document.getElementById('panel-zang');
   if(!hasMeta()){ panel.innerHTML = `<div class="card empty-hint">${t('gnNoData')}</div>`; return; }
   const last = YEARS.length-1;
-  const {counts, unknown, known, share} = countByYear(s=> metaOf(s.a).v ?? null);
+  const {counts, unknown, known, share} = countByYear(s=> songVoice(s));
   const keys = Object.keys(VOICES).filter(v=> counts[v]);
   const sh = (v,yi=last)=> share[v]?.[yi] ?? 0;
   // female share per part of the 2025 list
   const bands = [[1,100],[101,500],[501,1000],[1001,2000]];
   const bandRows = bands.map(([a,b])=>{
     const c = {}; let known = 0;
-    SONGS.forEach(s=>{ const p = posIn(s,CUR_YEAR); if(p===null || p<a || p>b) return; const v = metaOf(s.a).v; if(!v) return; known++; c[v]=(c[v]||0)+1; });
+    SONGS.forEach(s=>{ const p = posIn(s,CUR_YEAR); if(p===null || p<a || p>b) return; const v = songVoice(s); if(!v) return; known++; c[v]=(c[v]||0)+1; });
     return { label:`${a}–${b}`, known, parts: keys.map(v=> ({key:null, label:voiceName(v), pct: known? (c[v]||0)/known*100 : 0, color:VOICES[v].c})) };
   });
   const topFemale = bandRows[0].parts.find(p=> p.label===voiceName('f'))?.pct ?? 0;
@@ -1741,7 +1742,7 @@ function renderZang(){
   const drawTable = ()=>{
     if(!counts[zangFilter]) zangFilter = keys.find(v=> v!=='m') ?? 'm';
     panel.querySelectorAll('#zangChips [data-v]').forEach(b=> b.classList.toggle('on', b.dataset.v===zangFilter));
-    const songs = SONGS.filter(s=> isNum(posIn(s,CUR_YEAR)) && metaOf(s.a).v===zangFilter).sort((a,b)=> posIn(a,CUR_YEAR)-posIn(b,CUR_YEAR)).slice(0,25);
+    const songs = SONGS.filter(s=> isNum(posIn(s,CUR_YEAR)) && songVoice(s)===zangFilter).sort((a,b)=> posIn(a,CUR_YEAR)-posIn(b,CUR_YEAR)).slice(0,25);
     document.getElementById('zangTbody').innerHTML = songRowsHtml(songs, CUR_YEAR);
   };
   panel.querySelectorAll('#zangChips [data-v]').forEach(b=> b.addEventListener('click', ()=>{ zangFilter = b.dataset.v; drawTable(); }));
