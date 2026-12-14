@@ -1028,11 +1028,12 @@ function drawNewcomers(){
 
 /* ============ 5b. LIJSTVERLATERS ============ */
 // Songs with a position in year y-1 and none in year y (codes T/K explain why some left).
+// A #1 can't return the next year (rule), so winners are left out.
 function leaversIn(y){
   const out = [];
   SONGS.forEach(s=>{
     const prev = posIn(s, y-1);
-    if(prev===null || posIn(s,y)!==null) return;
+    if(prev===null || prev===1 || posIn(s,y)!==null) return;
     const back = YEARS.find(yy=> yy>y && posIn(s,yy)!==null) ?? null;
     out.push({s, prev, code: codeIn(s,y), back});
   });
