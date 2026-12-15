@@ -88,6 +88,9 @@ const STRINGS = {
     zgPrelim:(n,y)=> `Voorlopig: van ${n} nummers in ${y} is de zang nog onbekend; die tellen niet mee in de percentages.`,
 
     // herkomst & taal
+    hhTitle:'Wat gebeurde er het afgelopen jaar per land en taal?',
+    hhIntro:(a,b,c,d,y0,y)=> `De VS en het VK samen gingen van <strong>${a}%</strong> van de lijst in ${y0} naar <strong>${b}%</strong> in ${y}. Niet-Engelstalige nummers gingen van <strong>${c}%</strong> naar <strong>${d}%</strong>.`,
+    hhWin:'Landen met de meeste winst', hhLose:'Landen met het meeste verlies', hhRecord:'Meer nummers dan ooit', hhTop:'In de top 500', hhLang:'Andere talen dan Engels', hhNew:'Hoogste nieuwe nummer per land', hhLangName:(l)=> `${l} (taal)`,
     hkKicker:'Herkomst & taal', hkTitle:'Waar komt de muziek vandaan?',
     hkIntro:'De Snob 2000 is vooral Amerikaans en Brits, en bijna helemaal Engelstalig. Hieronder zie je uit welke landen de muziek verder komt en in welke talen er gezongen wordt. Zet de VS en het VK of het Engels uit om te zien wat erachter schuilgaat.',
     hkKpiUsUk:(y)=> `uit de VS of het VK in ${y}`,
@@ -290,6 +293,9 @@ const STRINGS = {
     zgPrelim:(n,y)=> `Provisional: for ${n} songs in ${y} the vocals are still unknown; they are left out of the percentages.`,
 
     // origin & language
+    hhTitle:'What happened per country and language in the past year?',
+    hhIntro:(a,b,c,d,y0,y)=> `The US and the UK together went from <strong>${a}%</strong> of the list in ${y0} to <strong>${b}%</strong> in ${y}. Songs not sung in English went from <strong>${c}%</strong> to <strong>${d}%</strong>.`,
+    hhWin:'Countries that gained most', hhLose:'Countries that lost most', hhRecord:'More songs than ever', hhTop:'In the top 500', hhLang:'Languages other than English', hhNew:'Highest new song per country', hhLangName:(l)=> `${l} (language)`,
     hkKicker:'Origin & language', hkTitle:'Where does the music come from?',
     hkIntro:'The Snob 2000 is mostly American and British, and almost entirely in English. Below you can see which other countries the music comes from and in which languages it is sung. Switch off the US and UK, or English, to see what lies behind them.',
     hkKpiUsUk:(y)=> `from the US or UK in ${y}`,
@@ -1582,41 +1588,28 @@ const ROCK_HORNS_SVG = `<svg class="head-icon" viewBox="0 0 64 64" role="img" ar
   <rect x="9" y="35" width="28" height="10" rx="5" transform="rotate(-12 23 40)"/>
   <rect x="21" y="52" width="22" height="10" rx="3"/></g></svg>`;
 // "What happened per genre" card: this edition compared with the one before.
-function genreHighlightsCard(keys, counts, color, rockShare){
+function genreHighlightsCard(keys, color, rockShare){
   const y = CUR_YEAR, y0 = YEARS[YEARS.length-2], last = YEARS.length-1;
   if(!y0) return '';
-  const G = keys.map(g=>{
-    const songs = SONGS.filter(s=> artistGenre(s.a)===g);
-    const now = songs.filter(s=> posIn(s,y)!==null).sort((a,b)=> posIn(a,y)-posIn(b,y));
-    const prev = songs.filter(s=> posIn(s,y0)!==null).sort((a,b)=> posIn(a,y0)-posIn(b,y0));
-    const stay = now.filter(s=> posIn(s,y0)!==null), came = now.filter(s=> posIn(s,y0)===null);
-    const fresh = came.filter(s=> !YEARS.some(yr=> yr<y && posIn(s,yr)!==null));
-    const left = prev.filter(s=> posIn(s,y)===null);
-    const jump = (s)=> posIn(s,y0)-posIn(s,y);
-    return { g, n:counts[g][last], n0:counts[g][last-1], max:Math.max(...counts[g].slice(0,last)), fresh, back:came.length-fresh.length, left, stay,
-      top:now.filter(s=> posIn(s,y)<=500).length, top0:prev.filter(s=> posIn(s,y0)<=500).length,
-      upShare: stay.length? stay.filter(s=> jump(s)>0).length/stay.length*100 : 0, best:[...stay].sort((a,b)=> jump(b)-jump(a))[0] };
-  });
-  const name = (x)=> `<i class="fh-dot" style="background:${color[x.g]}"></i>${esc(genreName(x.g))}`;
-  const row = (x, sub, note)=> `<div class="fh-song"><strong>${name(x)}</strong><small class="mono">${sub}</small></div>${note? `<p>${note}</p>` : ''}`;
+  const G = yearStats(keys, s=> artistGenre(s.a));
+  const row = (x, sub, note)=> hlRow(genreName(x.g), color[x.g], sub, note);
   const by = (f)=> [...G].sort((a,b)=> f(b)-f(a));
   const gain = (x)=> x.n-x.n0, gainTop = (x)=> x.top-x.top0;
   const flow = (x)=> esc(t('ghFlow', x.fresh.length, x.back, x.left.length));
   const win = by(gain)[0], lose = by(gain).at(-1);
   // small genres swing too easily: only those with at least 50 songs in both lists
   const climb = by(x=> x.upShare).find(x=> x.stay.length>=50);
-  const songLine = (label, s, pos)=> s? `${esc(label)} ${esc(s.a)} – ${esc(s.t)} (${pos})` : '';
   return `<div class="card">
       <h3>${t('ghTitle')} <span class="tag">${t('fhTag', y0, y)}</span></h3>
       <p class="fh-intro">${t('ghIntro', fmtPct(rockShare[last-1]), fmtPct(rockShare[last]), y0, y)}</p>
       <div class="fh-grid">
         ${hlTile(t('ghWin'), gain(win)>0? row(win, `${t('ghSongs', win.n0, win.n)} ${hlMove(1, gain(win))}`, flow(win)) : '')}
-        ${hlTile(t('ghLose'), gain(lose)<0? row(lose, `${t('ghSongs', lose.n0, lose.n)} ${hlMove(-1, -gain(lose))}`, `${flow(lose)}<br>${songLine(t('ghLeft'), lose.left[0], lose.left[0]? t('fhWas', posIn(lose.left[0],y0), y0) : '')}`) : '')}
+        ${hlTile(t('ghLose'), gain(lose)<0? row(lose, `${t('ghSongs', lose.n0, lose.n)} ${hlMove(-1, -gain(lose))}`, `${flow(lose)}<br>${hlSongLine(t('ghLeft'), lose.left[0], lose.left[0]? t('fhWas', posIn(lose.left[0],y0), y0) : '')}`) : '')}
         ${hlTile(t('ghRecord'), by(x=> x.n).filter(x=> x.n>x.max).slice(0,2).map(x=> row(x, t('ghRecordSub', x.n, x.max))).join(''))}
         ${hlTile(t('ghTopUp'), by(gainTop).filter(x=> gainTop(x)>0).slice(0,2).map(x=> row(x, `${t('ghSongs', x.top0, x.top)} ${hlMove(1, gainTop(x))}`)).join(''))}
         ${hlTile(t('ghTopDown'), by(gainTop).reverse().filter(x=> gainTop(x)<0).slice(0,2).map(x=> row(x, `${t('ghSongs', x.top0, x.top)} ${hlMove(-1, -gainTop(x))}`)).join(''))}
-        ${hlTile(t('ghClimb'), climb && climb.upShare>50? row(climb, t('ghClimbSub', fmtPct(climb.upShare,0)), songLine(t('ghClimbSong'), climb.best, `#${posIn(climb.best,y0)} → #${posIn(climb.best,y)}`)) : '')}
-        ${hlTile(t('ghNew'), `<div class="fh-row">${G.filter(x=> x.fresh.length).sort((a,b)=> posIn(a.fresh[0],y)-posIn(b.fresh[0],y)).slice(0,4).map(x=> hlSong(x.fresh[0], `#${posIn(x.fresh[0],y)} · <i class="fh-dot" style="background:${color[x.g]}"></i>${esc(genreName(x.g))}`)).join('')}</div>`, true)}
+        ${hlTile(t('ghClimb'), climb && climb.upShare>50? row(climb, t('ghClimbSub', fmtPct(climb.upShare,0)), hlSongLine(t('ghClimbSong'), climb.best, `#${posIn(climb.best,y0)} → #${posIn(climb.best,y)}`)) : '')}
+        ${hlTile(t('ghNew'), `<div class="fh-row">${G.filter(x=> x.fresh.length).sort((a,b)=> posIn(a.fresh[0],y)-posIn(b.fresh[0],y)).slice(0,4).map(x=> hlSong(x.fresh[0], `#${posIn(x.fresh[0],y)} · ${hlName(genreName(x.g), color[x.g])}`)).join('')}</div>`, true)}
       </div>
     </div>`;
 }
@@ -1664,7 +1657,7 @@ function renderGenres(){
       <div class="kpi"><div class="num">${sign(delta(riser))}<small> ${t('gnPp')}</small></div><div class="label">${esc(genreName(riser))}</div><div class="sub">${t('gnKpiRiser', YEARS[0])}</div></div>
       <div class="kpi"><div class="num">${sign(delta(faller))}<small> ${t('gnPp')}</small></div><div class="label">${esc(genreName(faller))}</div><div class="sub">${t('gnKpiFaller', YEARS[0])}</div></div>
     </div>
-    ${genreHighlightsCard(keys, counts, color, rockShare)}
+    ${genreHighlightsCard(keys, color, rockShare)}
     ${rockCard}
     <div class="card">
       <h3>${t('gnChartTitle')} <span class="tag">${YEARS[0]}–${CUR_YEAR}</span></h3>
@@ -1860,6 +1853,25 @@ let zangFilter = 'f';
 function hlSong(s, sub){ return `<div class="fh-song"><strong>${esc(s.a)}</strong><span>${esc(s.t)}</span><small class="mono">${sub}</small></div>`; }
 function hlTile(label, body, wide){ return body? `<div class="fh-tile${wide?' fh-wide':''}"><div class="fh-label mono">${label}</div>${body}</div>` : ''; }
 function hlMove(d, text){ return `<span class="${d>0?'move-up':'move-down'}">${d>0?'▲':'▼'} ${text}</span>`; }
+function hlName(name, color){ return `<i class="fh-dot" style="background:${color}"></i>${esc(name)}`; }
+function hlRow(name, color, sub, note){ return `<div class="fh-song"><strong>${hlName(name, color)}</strong><small class="mono">${sub}</small></div>${note? `<p>${note}</p>` : ''}`; }
+function hlSongLine(label, s, pos){ return s? `${esc(label)} ${esc(s.a)} – ${esc(s.t)} (${pos})` : ''; }
+// Per group (genre, country, language): what changed between the previous and the current edition.
+function yearStats(keys, keyOf){
+  const y = CUR_YEAR, y0 = YEARS[YEARS.length-2];
+  return keys.map(g=>{
+    const songs = SONGS.filter(s=> keyOf(s)===g);
+    const inYear = (yr)=> songs.filter(s=> posIn(s,yr)!==null).sort((a,b)=> posIn(a,yr)-posIn(b,yr));
+    const now = inYear(y), prev = inYear(y0);
+    const stay = now.filter(s=> posIn(s,y0)!==null), came = now.filter(s=> posIn(s,y0)===null);
+    const fresh = came.filter(s=> !YEARS.some(yr=> yr<y && posIn(s,yr)!==null));
+    const jump = (s)=> posIn(s,y0)-posIn(s,y);
+    return { g, n:now.length, n0:prev.length, max:Math.max(...YEARS.slice(0,-1).map(yr=> inYear(yr).length)),
+      fresh, back:came.length-fresh.length, left:prev.filter(s=> posIn(s,y)===null), stay,
+      top:now.filter(s=> posIn(s,y)<=500).length, top0:prev.filter(s=> posIn(s,y0)<=500).length,
+      upShare: stay.length? stay.filter(s=> jump(s)>0).length/stay.length*100 : 0, best:[...stay].sort((a,b)=> jump(b)-jump(a))[0] };
+  });
+}
 // "Most striking changes" card: songs with a female voice, this edition compared with the one before.
 function femaleHighlightsCard(){
   const y = CUR_YEAR, y0 = YEARS[YEARS.length-2];
@@ -1961,6 +1973,37 @@ const countryColor = (c, keys)=> COUNTRY_COLORS[c] ?? EXTRA_COLORS[keys.indexOf(
 const LANG_COLORS = { en:'#332288', nl:'#e07b00', de:'#117733', fr:'#CC6677', es:'#88CCEE', it:'#999933', tr:'#882255', ar:'#6699CC', _other:'#9b958a' };
 const regionName = (code)=> code==='_other'? t('hkOther') : (()=>{ try { return new Intl.DisplayNames([LANG], {type:'region'}).of(code); } catch(e){ return code; } })();
 const langName = (code)=> code==='_other'? t('hkOther') : (()=>{ try { const n = new Intl.DisplayNames([LANG], {type:'language'}).of(code); return n.charAt(0).toUpperCase()+n.slice(1); } catch(e){ return code; } })();
+// "What happened per country and language" card: this edition compared with the one before.
+function originHighlightsCard(C, L){
+  const y = CUR_YEAR, y0 = YEARS[YEARS.length-2], last = YEARS.length-1;
+  if(!y0) return '';
+  const cKeys = Object.keys(C.counts).sort((a,b)=> C.counts[b][last]-C.counts[a][last]);
+  const lands = yearStats(cKeys, s=> metaOf(s.a).c), langs = yearStats(Object.keys(L.counts).filter(l=> l!=='en'), songLang);
+  const land = (x, sub, note)=> hlRow(regionName(x.g), countryColor(x.g, cKeys), sub, note);
+  const lang = (x, sub, name=langName(x.g))=> hlRow(name, LANG_COLORS[x.g] ?? '#9b958a', sub);
+  const by = (list, f)=> [...list].sort((a,b)=> f(b)-f(a));
+  const gain = (x)=> x.n-x.n0, gainTop = (x)=> x.top-x.top0;
+  const change = (x)=> `${t('ghSongs', x.n0, x.n)} ${hlMove(gain(x), Math.abs(gain(x)))}`;
+  const changeTop = (x)=> `${t('ghSongs', x.top0, x.top)} ${hlMove(gainTop(x), Math.abs(gainTop(x)))}`;
+  // the best and the worst of a list, only if they really went up or down
+  const ends = (list, f)=>{ const r = by(list, f); return [...r.slice(0,1).filter(x=> f(x)>0), ...r.slice(-1).filter(x=> f(x)<0)]; };
+  const record = (x)=> x.n>x.max && x.n>=10;   // a record of 2 or 3 songs says little
+  const climb = by(lands, x=> x.upShare).find(x=> x.stay.length>=30);
+  const usUk = (yi)=> (C.share.US?.[yi] ?? 0) + (C.share.GB?.[yi] ?? 0), nonEn = (yi)=> 100 - (L.share.en?.[yi] ?? 0);
+  return `<div class="card">
+      <h3>${t('hhTitle')} <span class="tag">${t('fhTag', y0, y)}</span></h3>
+      <p class="fh-intro">${t('hhIntro', fmtPct(usUk(last-1)), fmtPct(usUk(last)), fmtPct(nonEn(last-1)), fmtPct(nonEn(last)), y0, y)}</p>
+      <div class="fh-grid">
+        ${hlTile(t('hhWin'), by(lands, gain).filter(x=> gain(x)>0).slice(0,2).map(x=> land(x, change(x))).join(''))}
+        ${hlTile(t('hhLose'), by(lands, gain).reverse().filter(x=> gain(x)<0).slice(0,2).map(x=> land(x, change(x))).join(''))}
+        ${hlTile(t('hhRecord'), [...by(lands, x=> x.n).filter(record).slice(0,2).map(x=> land(x, t('ghRecordSub', x.n, x.max))), ...by(langs, x=> x.n).filter(record).slice(0,1).map(x=> lang(x, t('ghRecordSub', x.n, x.max), t('hhLangName', langName(x.g))))].join(''))}
+        ${hlTile(t('hhTop'), ends(lands, gainTop).map(x=> land(x, changeTop(x))).join(''))}
+        ${hlTile(t('hhLang'), ends(langs, gain).map(x=> lang(x, change(x))).join(''))}
+        ${hlTile(t('ghClimb'), climb && climb.upShare>50? land(climb, t('ghClimbSub', fmtPct(climb.upShare,0)), hlSongLine(t('ghClimbSong'), climb.best, `#${posIn(climb.best,y0)} → #${posIn(climb.best,y)}`)) : '')}
+        ${hlTile(t('hhNew'), `<div class="fh-row">${lands.filter(x=> x.fresh.length).sort((a,b)=> posIn(a.fresh[0],y)-posIn(b.fresh[0],y)).slice(0,5).map(x=> hlSong(x.fresh[0], `#${posIn(x.fresh[0],y)} · ${hlName(regionName(x.g), countryColor(x.g, cKeys))}`)).join('')}</div>`, true)}
+      </div>
+    </div>`;
+}
 let hkHideUsUk = false, hkHideEn = false, hkCountryChart = null, hkTrendChart = null;
 function renderHerkomst(){
   const panel = document.getElementById('panel-herkomst');
@@ -1981,6 +2024,7 @@ function renderHerkomst(){
       <div class="kpi"><div class="num">${nCountries}</div><div class="label">${t('hkKpiCountries', CUR_YEAR)}</div></div>
       <div class="kpi"><div class="num">${fmtPct(nonEn,0)}<small>%</small></div><div class="label">${t('hkKpiNonEn', CUR_YEAR)}</div></div>
     </div>
+    ${originHighlightsCard(C, L)}
     <div class="grid-2">
       <div class="card">
         <h3>${t('hkCountriesTitle', CUR_YEAR)}</h3>
