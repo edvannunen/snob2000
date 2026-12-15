@@ -371,3 +371,9 @@
 .card-icon{position:absolute; top:18px; right:clamp(14px,3vw,24px); height:28px; width:auto; pointer-events:none;}
 .card.year-card > h3{padding-right:48px;}
 .year-card > h3 .tag{display:inline-block; white-space:nowrap;}
+.yc-head{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 14px;}
+.yc-nav{display:inline-flex; align-items:center; gap:4px; flex:none;}
+.card .yc-nav .tag{margin:0;}
+.yc-btn{width:30px; height:30px; padding:0 0 2px; border:1px solid var(--line); border-radius:50%; background:#fff; color:var(--ink); font-family:inherit; font-size:18px; line-height:1; cursor:pointer;}
+.yc-btn:hover:not(:disabled){border-color:var(--red); color:var(--red);}
+.yc-btn:disabled{opacity:.3; cursor:default;}

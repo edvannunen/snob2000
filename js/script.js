@@ -3,8 +3,9 @@ const DATA = SNOB_DATA;
 const YEARS = DATA.years;
 const SONGS = DATA.songs;
 const CUR_YEAR = YEARS[YEARS.length-1]; // 2025
-// icon of the "Wat gebeurde er" cards; one file per edition, hidden when that file is missing
-const YEAR_ICON = `<img class="card-icon" src="assets/icon-terugblik-${CUR_YEAR}.png" alt="" onerror="this.remove()">`;
+// icon of the "Wat gebeurde er" cards
+const YEAR_ICON = `<img class="card-icon" src="assets/icon-terugblik.png" alt="">`;
+const yearBefore = (y)=> YEARS[YEARS.indexOf(y)-1];
 const PALETTE = ['#c80000','#0c0c0d','#1e7d3c','#5b7fa6','#a9762c','#7b3fa0','#e07b00','#0e8a8a','#d4569b','#9b958a'];
 // Compare chart: Paul Tol's "muted" scheme (built to stay distinguishable with colour blindness),
 // plus a different point shape per song so colour is never the only clue.
@@ -64,9 +65,9 @@ const STRINGS = {
     gnUnknown:'Onbekend',
     gnUnknownNote:(n,y)=> `${n} nummers in ${y} hebben geen genre: de artiest is niet gevonden in MusicBrainz of heeft geen genre-tags. Die tellen niet mee in de percentages.`,
     gnNoData:'Er zijn nog geen genregegevens beschikbaar.',
-    ghTitle:'Wat gebeurde er het afgelopen jaar per genre?',
+    ghTitle:(y)=> `Wat gebeurde er ${y? `in ${y}` : 'het afgelopen jaar'} per genre?`,
     ghIntro:(a,b,y0,y)=> `Het aandeel rock ging van <strong>${a}%</strong> in ${y0} naar <strong>${b}%</strong> in ${y}. Dit viel verder op.`,
-    ghWin:'Grootste winnaar', ghLose:'Grootste verliezer', ghRecord:'Meer nummers dan ooit', ghTopUp:'Meer in de top 500', ghTopDown:'Minder in de top 500', ghClimb:'Vooral omhoog', ghNew:'Hoogste nieuwe nummer per genre',
+    ghWin:'Grootste winnaar', ghLose:'Grootste verliezer', ghRecord:(old)=> old? 'Meer nummers dan in eerdere lijsten' : 'Meer nummers dan ooit', ghTopUp:'Meer in de top 500', ghTopDown:'Minder in de top 500', ghClimb:'Vooral omhoog', ghNew:'Hoogste nieuwe nummer per genre',
     ghSongs:(a,b)=> `${a} → ${b} nummers`, ghFlow:(n,b,o)=> `${n} nieuw, ${b} terug en ${o} eruit.`, ghRecordSub:(n,m)=> `${n} nummers, eerder hooguit ${m}`,
     ghClimbSub:(p)=> `${p}% van de blijvers steeg`, ghClimbSong:'Grootste stijger:', ghLeft:'Hoogste die verdween:',
 
@@ -79,10 +80,10 @@ const STRINGS = {
     zgKpiTop:(y)=> `vrouwelijke zang in de top 100 van ${y}`,
     zgWhole:(y)=> `De hele lijst in ${y}`,
     fhTitle:'De meest in het oog springende veranderingen met de vrouwelijke zang', fhTag:(a,b)=> `${b} t.o.v. ${a}`,
-    fhIntro:(n,d,y0,rec)=> `<strong>${n}</strong> nummers met vrouwelijke zang, ${d===0? `evenveel als in ${y0}` : `${Math.abs(d)} ${d>0?'meer':'minder'} dan in ${y0}`}${rec? ' en het hoogste aantal ooit' : ''}. Nummers met gemengde zang tellen hier niet mee.`,
+    fhIntro:(n,d,y0,rec,old)=> `<strong>${n}</strong> nummers met vrouwelijke zang, ${d===0? `evenveel als in ${y0}` : `${Math.abs(d)} ${d>0?'meer':'minder'} dan in ${y0}`}${rec? ` en het hoogste aantal ${old? 'tot dan toe' : 'ooit'}` : ''}. Nummers met gemengde zang tellen hier niet mee.`,
     fhTop100:'Grootste sprong naar de top 100', fhUp:'Grootste stijger', fhDown:'Grootste daler', fhNew:'Hoogste nieuwe nummers', fhBack:'Hoogste terugkeer',
     fhT2k:(y)=> `Eruit: stonden in de Top 2000 van ${y}`, fhMost:'Meeste nummers', fhPlaces:(n)=> `${n} ${n===1?'plaats':'plaatsen'}`, fhNewTag:'nieuw', fhLast:(y,p)=> `laatst in ${y} op #${p}`,
-    fhBackArtist:(a,y,n)=> `${a} stond in ${y} niet in de lijst, nu met ${n} nummers.`, fhWas:(p,y)=> `#${p} in ${y}`,
+    fhBackArtist:(a,y,n,old)=> `${a} stond in ${y} niet in de lijst, ${old? `in ${old}` : 'nu'} met ${n} nummers.`, fhWas:(p,y)=> `#${p} in ${y}`,
     fhMostNow:(n,o,y)=> `${n} nummers, ${n===o? `evenveel als in ${y}` : `in ${y} ${o}`}`, fhMostPrev:(a,o,n)=> `${a} gaat van ${o} naar ${n}.`,
     zgBands:(y)=> `Per deel van de lijst in ${y}`,
     zgChartTitle:'Vrouwen, gemengd en instrumentaal per editie',
@@ -90,9 +91,9 @@ const STRINGS = {
     zgPrelim:(n,y)=> `Voorlopig: van ${n} nummers in ${y} is de zang nog onbekend; die tellen niet mee in de percentages.`,
 
     // herkomst & taal
-    hhTitle:'Wat gebeurde er het afgelopen jaar per land en taal?',
+    hhTitle:(y)=> `Wat gebeurde er ${y? `in ${y}` : 'het afgelopen jaar'} per land en taal?`,
     hhIntro:(a,b,c,d,y0,y)=> `De VS en het VK samen gingen van <strong>${a}%</strong> van de lijst in ${y0} naar <strong>${b}%</strong> in ${y}. Niet-Engelstalige nummers gingen van <strong>${c}%</strong> naar <strong>${d}%</strong>.`,
-    hhWin:'Landen met de meeste winst', hhLose:'Landen met het meeste verlies', hhRecord:'Meer nummers dan ooit', hhTop:'In de top 500', hhLang:'Andere talen dan Engels', hhNew:'Hoogste nieuwe nummer per land', hhLangName:(l)=> `${l} (taal)`,
+    hhWin:'Landen met de meeste winst', hhLose:'Landen met het meeste verlies', hhRecord:(old)=> old? 'Meer nummers dan in eerdere lijsten' : 'Meer nummers dan ooit', hhTop:'In de top 500', hhLang:'Andere talen dan Engels', hhNew:'Hoogste nieuwe nummer per land', hhLangName:(l)=> `${l} (taal)`,
     hkKicker:'Herkomst & taal', hkTitle:'Waar komt de muziek vandaan?',
     hkIntro:'De Snob 2000 is vooral Amerikaans en Brits, en bijna helemaal Engelstalig. Hieronder zie je uit welke landen de muziek verder komt en in welke talen er gezongen wordt. Zet de VS en het VK of het Engels uit om te zien wat erachter schuilgaat.',
     hkKpiUsUk:(y)=> `uit de VS of het VK in ${y}`,
@@ -222,7 +223,8 @@ const STRINGS = {
     ysFemale:'nummers met vrouwelijke zang', ysGenre:(g)=> `nummers in het genre ${g}`, ysLang:(l)=> `nummers in het ${l}`, ysLand:(l)=> `nummers uit ${l}`, ysDecade:(d)=> `nummers uit de jaren ${d}`, ysBefore:(m)=> `eerder hooguit ${m}`,
     ysGone:'Niet meer in de lijst:', ysGoneWin:(a,tt)=> `de vorige lijstwinnaar <strong>${tt}</strong> van ${a}, want winnaars mogen niet meer meedoen`,
     ysGoneT:(n,a,tt)=> n===1? `<strong>${tt}</strong> van ${a}, dat in de Top 2000 stond` : `${n} nummers die in de Top 2000 stonden, waaronder <strong>${tt}</strong> van ${a}`, ysAnd:', en ',
-    dhTitle:'Wat gebeurde er het afgelopen jaar per decennium?',
+    dhTitle:(y)=> `Wat gebeurde er ${y? `in ${y}` : 'het afgelopen jaar'} per decennium?`,
+    ycPrev:'Vorig jaar', ycNext:'Volgend jaar', dhMissing:(a,y0,b,y)=> `Let op: van ${a} nummers uit ${y0} en ${b} uit ${y} is het releasejaar niet bekend. Die tellen hier niet mee.`,
     dhIntro:(a,b,y0,y)=> `Een nummer in de lijst van ${y} is gemiddeld <strong>${b} jaar</strong> oud, in ${y0} was dat <strong>${a} jaar</strong>.`,
     dhTop:'In de top 100', dhYears:'Jaartallen', dhMost:(y,n)=> `Meeste nummers: ${y} (${n}).`, dhOwn:(y)=> `Muziek uit ${y} zelf`, dhOwnSub:(n,m,y0)=> `${n} ${n===1?'nummer':'nummers'}, in ${y0} waren dat er ${m}`, dhNew:'Hoogste nieuwe nummer per decennium',
     dcKicker:'Muziekgeschiedenis', dcTitle:'Decennium &amp; jaartallen verdeling',
@@ -276,9 +278,9 @@ const STRINGS = {
     gnUnknown:'Unknown',
     gnUnknownNote:(n,y)=> `${n} songs in ${y} have no genre: the artist wasn't found in MusicBrainz or has no genre tags. They are left out of the percentages.`,
     gnNoData:'No genre data available yet.',
-    ghTitle:'What happened per genre in the past year?',
+    ghTitle:(y)=> `What happened per genre in ${y || 'the past year'}?`,
     ghIntro:(a,b,y0,y)=> `The share of rock went from <strong>${a}%</strong> in ${y0} to <strong>${b}%</strong> in ${y}. This also stood out.`,
-    ghWin:'Biggest winner', ghLose:'Biggest loser', ghRecord:'More songs than ever', ghTopUp:'More in the top 500', ghTopDown:'Fewer in the top 500', ghClimb:'Mostly up', ghNew:'Highest new song per genre',
+    ghWin:'Biggest winner', ghLose:'Biggest loser', ghRecord:(old)=> old? 'More songs than in earlier lists' : 'More songs than ever', ghTopUp:'More in the top 500', ghTopDown:'Fewer in the top 500', ghClimb:'Mostly up', ghNew:'Highest new song per genre',
     ghSongs:(a,b)=> `${a} → ${b} songs`, ghFlow:(n,b,o)=> `${n} new, ${b} returned and ${o} left.`, ghRecordSub:(n,m)=> `${n} songs, never more than ${m} before`,
     ghClimbSub:(p)=> `${p}% of the songs that stayed went up`, ghClimbSong:'Biggest climber:', ghLeft:'Highest that left:',
 
@@ -291,10 +293,10 @@ const STRINGS = {
     zgKpiTop:(y)=> `female vocals in the ${y} top 100`,
     zgWhole:(y)=> `The whole list in ${y}`,
     fhTitle:'The most striking changes in female vocals', fhTag:(a,b)=> `${b} vs ${a}`,
-    fhIntro:(n,d,y0,rec)=> `<strong>${n}</strong> songs with female vocals, ${d===0? `the same as in ${y0}` : `${Math.abs(d)} ${d>0?'more':'fewer'} than in ${y0}`}${rec? ' and the highest number ever' : ''}. Songs with mixed vocals are not included here.`,
+    fhIntro:(n,d,y0,rec,old)=> `<strong>${n}</strong> songs with female vocals, ${d===0? `the same as in ${y0}` : `${Math.abs(d)} ${d>0?'more':'fewer'} than in ${y0}`}${rec? ` and the highest number ${old? 'up to then' : 'ever'}` : ''}. Songs with mixed vocals are not included here.`,
     fhTop100:'Biggest jump into the top 100', fhUp:'Biggest climber', fhDown:'Biggest faller', fhNew:'Highest new songs', fhBack:'Highest return',
     fhT2k:(y)=> `Out: they were in the ${y} Top 2000`, fhMost:'Most songs', fhPlaces:(n)=> `${n} ${n===1?'place':'places'}`, fhNewTag:'new', fhLast:(y,p)=> `last in ${y} at #${p}`,
-    fhBackArtist:(a,y,n)=> `${a} was not in the ${y} list and now has ${n} songs.`, fhWas:(p,y)=> `#${p} in ${y}`,
+    fhBackArtist:(a,y,n,old)=> `${a} was not in the ${y} list and ${old? `had ${n} songs in ${old}` : `now has ${n} songs`}.`, fhWas:(p,y)=> `#${p} in ${y}`,
     fhMostNow:(n,o,y)=> `${n} songs, ${n===o? `the same as in ${y}` : `${o} in ${y}`}`, fhMostPrev:(a,o,n)=> `${a} goes from ${o} to ${n}.`,
     zgBands:(y)=> `By part of the list in ${y}`,
     zgChartTitle:'Female, mixed and instrumental per edition',
@@ -302,9 +304,9 @@ const STRINGS = {
     zgPrelim:(n,y)=> `Provisional: for ${n} songs in ${y} the vocals are still unknown; they are left out of the percentages.`,
 
     // origin & language
-    hhTitle:'What happened per country and language in the past year?',
+    hhTitle:(y)=> `What happened per country and language in ${y || 'the past year'}?`,
     hhIntro:(a,b,c,d,y0,y)=> `The US and the UK together went from <strong>${a}%</strong> of the list in ${y0} to <strong>${b}%</strong> in ${y}. Songs not sung in English went from <strong>${c}%</strong> to <strong>${d}%</strong>.`,
-    hhWin:'Countries that gained most', hhLose:'Countries that lost most', hhRecord:'More songs than ever', hhTop:'In the top 500', hhLang:'Languages other than English', hhNew:'Highest new song per country', hhLangName:(l)=> `${l} (language)`,
+    hhWin:'Countries that gained most', hhLose:'Countries that lost most', hhRecord:(old)=> old? 'More songs than in earlier lists' : 'More songs than ever', hhTop:'In the top 500', hhLang:'Languages other than English', hhNew:'Highest new song per country', hhLangName:(l)=> `${l} (language)`,
     hkKicker:'Origin & language', hkTitle:'Where does the music come from?',
     hkIntro:'The Snob 2000 is mostly American and British, and almost entirely in English. Below you can see which other countries the music comes from and in which languages it is sung. Switch off the US and UK, or English, to see what lies behind them.',
     hkKpiUsUk:(y)=> `from the US or UK in ${y}`,
@@ -434,7 +436,8 @@ const STRINGS = {
     ysFemale:'songs with female vocals', ysGenre:(g)=> `songs in the genre ${g}`, ysLang:(l)=> `songs in ${l}`, ysLand:(l)=> `songs from ${l}`, ysDecade:(d)=> `songs from the ${d}s`, ysBefore:(m)=> `never more than ${m} before`,
     ysGone:'No longer in the list:', ysGoneWin:(a,tt)=> `last winner <strong>${tt}</strong> by ${a}, because winners can't take part again`,
     ysGoneT:(n,a,tt)=> n===1? `<strong>${tt}</strong> by ${a}, which was in the Top 2000` : `${n} songs that were in the Top 2000, including <strong>${tt}</strong> by ${a}`, ysAnd:', and ',
-    dhTitle:'What happened per decade in the past year?',
+    dhTitle:(y)=> `What happened per decade in ${y || 'the past year'}?`,
+    ycPrev:'Previous year', ycNext:'Next year', dhMissing:(a,y0,b,y)=> `Note: the release year is unknown for ${a} songs from ${y0} and ${b} from ${y}. Those are not counted here.`,
     dhIntro:(a,b,y0,y)=> `A song in the ${y} list is <strong>${b} years</strong> old on average; in ${y0} that was <strong>${a} years</strong>.`,
     dhTop:'In the top 100', dhYears:'Release years', dhMost:(y,n)=> `Most songs: ${y} (${n}).`, dhOwn:(y)=> `Music from ${y} itself`, dhOwnSub:(n,m,y0)=> `${n} ${n===1?'song':'songs'}, in ${y0} it was ${m}`, dhNew:'Highest new song per decade',
     dcKicker:'Music history', dcTitle:'Decade &amp; release year breakdown',
@@ -1336,13 +1339,14 @@ let decadeGranularity = 'decade'; // 'decade' | 'year'
 let decadeYearFilter = 'all'; // 'all' or a jaargang (number)
 let decadeDrill = null; // e.g. 1990 -> drilled into the years 1990-1999 (decade mode only)
 // "What happened per decade" card: this edition compared with the one before.
-function decadeHighlightsCard(){
-  const y = CUR_YEAR, y0 = YEARS[YEARS.length-2];
+function decadeHighlightsCard(y){
+  const y0 = yearBefore(y);
   if(!y0) return '';
   const decadeOf = (s)=> s.y? Math.floor(s.y/10)*10 : null;
   const uniq = (f)=> [...new Set(SONGS.map(f))].filter(Boolean);
-  const decades = yearStats(uniq(decadeOf), decadeOf, 100);
-  const years = yearStats(uniq(s=> s.y), s=> s.y, 100);
+  const decades = yearStats(uniq(decadeOf), decadeOf, 100, y);
+  const years = yearStats(uniq(s=> s.y), s=> s.y, 100, y);
+  const noYear = (yr)=> SONGS.filter(s=> !s.y && posIn(s,yr)!==null).length;
   const inYear = (yr)=> SONGS.filter(s=> s.y && posIn(s,yr)!==null);
   const age = (yr)=>{ const l = inYear(yr); return l.reduce((n,s)=> n + yr-s.y, 0)/l.length; };
   const own = (yr)=> inYear(yr).filter(s=> s.y===yr).sort((a,b)=> posIn(a,yr)-posIn(b,yr));
@@ -1358,17 +1362,18 @@ function decadeHighlightsCard(){
   // the edition's own year always starts from zero, so it would always win
   const yearEnds = ends(years.filter(x=> x.g<y), gain);
   return `<div class="card has-icon year-card">${YEAR_ICON}
-      <h3>${t('dhTitle')} <span class="tag">${t('fhTag', y0, y)}</span></h3>
+      ${yearHead(t('dhTitle', oldYear(y)), y)}
       <p class="fh-intro">${t('dhIntro', fmtPct(age(y0)), fmtPct(age(y)), y0, y)}</p>
       <div class="fh-grid">
         ${hlTile(t('ghWin'), gain(win)>0? row(win, change(win), flow(win)) : '')}
         ${hlTile(t('ghLose'), gain(lose)<0? row(lose, change(lose), `${flow(lose)}<br>${hlSongLine(t('ghLeft'), lose.left[0], lose.left[0]? t('fhWas', posIn(lose.left[0],y0), y0) : '')}`) : '')}
-        ${hlTile(t('ghRecord'), by(decades, x=> x.n).filter(x=> x.n>x.max && x.n>=10).slice(0,2).map(x=> row(x, t('ghRecordSub', x.n, x.max))).join(''))}
+        ${hlTile(t('ghRecord', oldYear(y)), by(decades, x=> x.n).filter(x=> hasRecords(y) && x.n>x.max && x.n>=10).slice(0,2).map(x=> row(x, t('ghRecordSub', x.n, x.max))).join(''))}
         ${hlTile(t('dhTop'), ends(decades, gainTop).map(x=> row(x, changeTop(x))).join(''))}
         ${hlTile(t('dhYears'), yearEnds.map(x=> row(x, change(x))).join('') + `<p>${esc(t('dhMost', most.g, most.n))}</p>`)}
         ${hlTile(t('dhOwn', y), ownNow.length? `<div class="fh-song"><small class="mono">${t('dhOwnSub', ownNow.length, own(y0).length, y0)}</small></div>${ownNow.slice(0,2).map(s=> hlSong(s, `#${posIn(s,y)}`)).join('')}` : '')}
         ${hlTile(t('dhNew'), `<div class="fh-row">${decades.filter(x=> x.fresh.length).sort((a,b)=> posIn(a.fresh[0],y)-posIn(b.fresh[0],y)).slice(0,5).map(x=> hlSong(x.fresh[0], `#${posIn(x.fresh[0],y)} · ${x.g}s`)).join('')}</div>`, true)}
       </div>
+      ${Math.max(noYear(y0), noYear(y))>=20? `<p class="genre-note">${t('dhMissing', noYear(y0), y0, noYear(y), y)}</p>` : ''}
     </div>`;
 }
 function renderDecennia(){
@@ -1379,7 +1384,7 @@ function renderDecennia(){
       <h2 class="h2-icon">${t('dcTitle')} ${headIcon('jaartallen','')}</h2>
       <p>${t('dcIntro')}</p>
     </div>
-    ${decadeHighlightsCard()}
+    ${yearCard('decennia', decadeHighlightsCard)}
     <div class="card">
       <div class="controls">
         <label class="mono" style="font-size:12px;color:#8a8578;">${t('dcGroupBy')}</label>
@@ -1688,10 +1693,10 @@ const ROCK_HORNS_SVG = `<svg class="head-icon" viewBox="0 0 64 64" role="img" ar
   <rect x="9" y="35" width="28" height="10" rx="5" transform="rotate(-12 23 40)"/>
   <rect x="21" y="52" width="22" height="10" rx="3"/></g></svg>`;
 // "What happened per genre" card: this edition compared with the one before.
-function genreHighlightsCard(keys, color, rockShare){
-  const y = CUR_YEAR, y0 = YEARS[YEARS.length-2], last = YEARS.length-1;
+function genreHighlightsCard(y, keys, color, rockShare){
+  const y0 = yearBefore(y), last = YEARS.indexOf(y);
   if(!y0) return '';
-  const G = yearStats(keys, s=> artistGenre(s.a));
+  const G = yearStats(keys, s=> artistGenre(s.a), 500, y);
   const row = (x, sub, note)=> hlRow(genreName(x.g), color[x.g], sub, note);
   const by = (f)=> [...G].sort((a,b)=> f(b)-f(a));
   const gain = (x)=> x.n-x.n0, gainTop = (x)=> x.top-x.top0;
@@ -1700,12 +1705,12 @@ function genreHighlightsCard(keys, color, rockShare){
   // small genres swing too easily: only those with at least 50 songs in both lists
   const climb = by(x=> x.upShare).find(x=> x.stay.length>=50);
   return `<div class="card has-icon year-card">${YEAR_ICON}
-      <h3>${t('ghTitle')} <span class="tag">${t('fhTag', y0, y)}</span></h3>
+      ${yearHead(t('ghTitle', oldYear(y)), y)}
       <p class="fh-intro">${t('ghIntro', fmtPct(rockShare[last-1]), fmtPct(rockShare[last]), y0, y)}</p>
       <div class="fh-grid">
         ${hlTile(t('ghWin'), gain(win)>0? row(win, `${t('ghSongs', win.n0, win.n)} ${hlMove(1, gain(win))}`, flow(win)) : '')}
         ${hlTile(t('ghLose'), gain(lose)<0? row(lose, `${t('ghSongs', lose.n0, lose.n)} ${hlMove(-1, -gain(lose))}`, `${flow(lose)}<br>${hlSongLine(t('ghLeft'), lose.left[0], lose.left[0]? t('fhWas', posIn(lose.left[0],y0), y0) : '')}`) : '')}
-        ${hlTile(t('ghRecord'), by(x=> x.n).filter(x=> x.n>x.max).slice(0,2).map(x=> row(x, t('ghRecordSub', x.n, x.max))).join(''))}
+        ${hlTile(t('ghRecord', oldYear(y)), by(x=> x.n).filter(x=> hasRecords(y) && x.n>x.max).slice(0,2).map(x=> row(x, t('ghRecordSub', x.n, x.max))).join(''))}
         ${hlTile(t('ghTopUp'), by(gainTop).filter(x=> gainTop(x)>0).slice(0,2).map(x=> row(x, `${t('ghSongs', x.top0, x.top)} ${hlMove(1, gainTop(x))}`)).join(''))}
         ${hlTile(t('ghTopDown'), by(gainTop).reverse().filter(x=> gainTop(x)<0).slice(0,2).map(x=> row(x, `${t('ghSongs', x.top0, x.top)} ${hlMove(-1, -gainTop(x))}`)).join(''))}
         ${hlTile(t('ghClimb'), climb && climb.upShare>50? row(climb, t('ghClimbSub', fmtPct(climb.upShare,0)), hlSongLine(t('ghClimbSong'), climb.best, `#${posIn(climb.best,y0)} → #${posIn(climb.best,y)}`)) : '')}
@@ -1757,7 +1762,7 @@ function renderGenres(){
       <div class="kpi"><div class="num">${sign(delta(riser))}<small> ${t('gnPp')}</small></div><div class="label">${esc(genreName(riser))}</div><div class="sub">${t('gnKpiRiser', YEARS[0])}</div></div>
       <div class="kpi"><div class="num">${sign(delta(faller))}<small> ${t('gnPp')}</small></div><div class="label">${esc(genreName(faller))}</div><div class="sub">${t('gnKpiFaller', YEARS[0])}</div></div>
     </div>
-    ${genreHighlightsCard(keys, color, rockShare)}
+    ${yearCard('genres', y=> genreHighlightsCard(y, keys, color, rockShare))}
     ${rockCard}
     <div class="card">
       <h3>${t('gnChartTitle')} <span class="tag">${YEARS[0]}–${CUR_YEAR}</span></h3>
@@ -1956,9 +1961,31 @@ function hlMove(d, text){ return `<span class="${d>0?'move-up':'move-down'}">${d
 function hlName(name, color){ return `${color? `<i class="fh-dot" style="background:${color}"></i>` : ''}${esc(name)}`; }
 function hlRow(name, color, sub, note){ return `<div class="fh-song"><strong>${hlName(name, color)}</strong><small class="mono">${sub}</small></div>${note? `<p>${note}</p>` : ''}`; }
 function hlSongLine(label, s, pos){ return s? `${esc(label)} ${esc(s.a)} – ${esc(s.t)} (${pos})` : ''; }
-// Per group (genre, country, language): what changed between the previous and the current edition.
-function yearStats(keys, keyOf, topN=500){
-  const y = CUR_YEAR, y0 = YEARS[YEARS.length-2];
+// Year switcher: every card redraws on its own and remembers its year while the page is open.
+const yearCards = {}; // card id -> { year, draw(year) }
+const oldYear = (y)=> y===CUR_YEAR? undefined : y;
+const hasRecords = (y)=> YEARS.indexOf(y)>=3; // a "record" needs at least three earlier lists
+function yearCard(id, draw){
+  const year = yearCards[id]?.year ?? CUR_YEAR;
+  yearCards[id] = { year, draw };
+  return `<div data-year-card="${id}">${draw(year)}</div>`;
+}
+function yearHead(title, y){
+  const btn = (step, sign, label)=>{ const to = YEARS[YEARS.indexOf(y)+step];
+    return `<button type="button" class="yc-btn" data-yc-step="${step}" aria-label="${t(label)}" title="${t(label)}" ${to && yearBefore(to)? '' : 'disabled'}>${sign}</button>`; };
+  return `<h3 class="yc-head"><span>${title}</span><span class="yc-nav">${btn(-1,'‹','ycPrev')}<span class="tag" aria-live="polite">${t('fhTag', yearBefore(y), y)}</span>${btn(1,'›','ycNext')}</span></h3>`;
+}
+document.addEventListener('click', (e)=>{
+  const b = e.target.closest('[data-yc-step]'); if(!b) return;
+  const box = b.closest('[data-year-card]'), card = yearCards[box.dataset.yearCard];
+  card.year = YEARS[YEARS.indexOf(card.year) + Number(b.dataset.ycStep)];
+  box.innerHTML = card.draw(card.year);
+  const same = box.querySelector(`[data-yc-step="${b.dataset.ycStep}"]`);
+  (same.disabled? box.querySelector('.yc-btn:not(:disabled)') : same)?.focus({ preventScroll:true });
+});
+// Per group (genre, country, language): what changed between edition y and the one before.
+function yearStats(keys, keyOf, topN=500, y=CUR_YEAR){
+  const y0 = yearBefore(y);
   return keys.map(g=>{
     const songs = SONGS.filter(s=> keyOf(s)===g);
     const inYear = (yr)=> songs.filter(s=> posIn(s,yr)!==null).sort((a,b)=> posIn(a,yr)-posIn(b,yr));
@@ -1966,15 +1993,15 @@ function yearStats(keys, keyOf, topN=500){
     const stay = now.filter(s=> posIn(s,y0)!==null), came = now.filter(s=> posIn(s,y0)===null);
     const fresh = came.filter(s=> !YEARS.some(yr=> yr<y && posIn(s,yr)!==null));
     const jump = (s)=> posIn(s,y0)-posIn(s,y);
-    return { g, n:now.length, n0:prev.length, max:Math.max(...YEARS.slice(0,-1).map(yr=> inYear(yr).length)),
+    return { g, n:now.length, n0:prev.length, max:Math.max(...YEARS.filter(yr=> yr<y).map(yr=> inYear(yr).length)),
       fresh, back:came.length-fresh.length, left:prev.filter(s=> posIn(s,y)===null), stay,
       top:now.filter(s=> posIn(s,y)<=topN).length, top0:prev.filter(s=> posIn(s,y0)<=topN).length,
       upShare: stay.length? stay.filter(s=> jump(s)>0).length/stay.length*100 : 0, best:[...stay].sort((a,b)=> jump(b)-jump(a))[0] };
   });
 }
 // "Most striking changes" card: songs with a female voice, this edition compared with the one before.
-function femaleHighlightsCard(){
-  const y = CUR_YEAR, y0 = YEARS[YEARS.length-2];
+function femaleHighlightsCard(y){
+  const y0 = yearBefore(y);
   const fem = SONGS.filter(s=> songVoice(s)==='f');
   const inYear = (yr)=> fem.filter(s=> posIn(s,yr)!==null);
   const now = inYear(y), prev = inYear(y0);
@@ -1997,14 +2024,14 @@ function femaleHighlightsCard(){
   const exTop = leaders(nPrev).filter(a=> !top.includes(a));
 
   return `<div class="card has-icon year-card">${YEAR_ICON}
-      <h3>${t('fhTitle')} <span class="tag">${t('fhTag', y0, y)}</span></h3>
-      <p class="fh-intro">${t('fhIntro', now.length, now.length-prev.length, y0, YEARS.slice(0,-1).every(yr=> inYear(yr).length<now.length))}</p>
+      ${yearHead(t('fhTitle'), y)}
+      <p class="fh-intro">${t('fhIntro', now.length, now.length-prev.length, y0, hasRecords(y) && YEARS.filter(yr=> yr<y).every(yr=> inYear(yr).length<now.length), oldYear(y))}</p>
       <div class="fh-grid">
         ${tile(t('fhTop100'), up.filter(s=> posIn(s,y0)>100 && posIn(s,y)<=100).slice(0,2).map(s=> song(s, moved(s))).join(''))}
         ${tile(t('fhNew'), fresh.slice(0,2).map(s=> song(s, `#${posIn(s,y)} <span class="move-new">${t('fhNewTag')}</span>`)).join(''))}
         ${tile(t('fhUp'), up.slice(0,1).map(s=> song(s, moved(s))).join(''))}
         ${tile(t('fhDown'), down.slice(-1).map(s=> song(s, moved(s))).join(''))}
-        ${tile(t('fhBack'), back? song(back, `#${posIn(back,y)} · ${t('fhLast', lastYear(back), posIn(back,lastYear(back)))}`) + (!nPrev.has(back.a) && nNow.get(back.a)>1? `<p>${esc(t('fhBackArtist', back.a, y0, nNow.get(back.a)))}</p>` : '') : '')}
+        ${tile(t('fhBack'), back? song(back, `#${posIn(back,y)} · ${t('fhLast', lastYear(back), posIn(back,lastYear(back)))}`) + (!nPrev.has(back.a) && nNow.get(back.a)>1? `<p>${esc(t('fhBackArtist', back.a, y0, nNow.get(back.a), oldYear(y)))}</p>` : '') : '')}
         ${tile(t('fhMost'), top.slice(0,3).map(a=> `<div class="fh-song"><strong>${esc(a)}</strong><small class="mono">${t('fhMostNow', topN, nPrev.get(a)||0, y0)}</small></div>`).join('') + exTop.slice(0,2).map(a=> `<p>${esc(t('fhMostPrev', a, nPrev.get(a), nNow.get(a)||0))}</p>`).join(''))}
         ${tile(t('fhT2k', y0), toTop2000.length? `<div class="fh-row">${toTop2000.slice(0,4).map(s=> song(s, t('fhWas', posIn(s,y0), y0))).join('')}</div>` : '', true)}
       </div>
@@ -2036,7 +2063,7 @@ function renderZang(){
       <div class="kpi"><div class="num">${sign(change)}<small>%</small></div><div class="label">${t('zgKpiChange', change>=0, YEARS[0])}</div><div class="sub">${t('zgKpiChangeSub', fmtPct(sh('f',0)), fmtPct(sh('f')))}</div></div>
       <div class="kpi"><div class="num">${fmtPct(topFemale,0)}<small>%</small></div><div class="label">${t('zgKpiTop', CUR_YEAR)}</div><div class="sub">${t('zgCoverage', bandRows[0].known, 100)}</div></div>
     </div>
-    ${femaleHighlightsCard()}
+    ${yearCard('zang', femaleHighlightsCard)}
     <div class="card">
       <div class="share-label mono" style="margin-top:0">${t('zgWhole', CUR_YEAR)}</div>
       ${shareBar(keys.map(v=> ({key:null, label:voiceName(v), pct:sh(v), color:VOICES[v].c})))}
@@ -2074,11 +2101,11 @@ const LANG_COLORS = { en:'#332288', nl:'#e07b00', de:'#117733', fr:'#CC6677', es
 const regionName = (code)=> code==='_other'? t('hkOther') : (()=>{ try { return new Intl.DisplayNames([LANG], {type:'region'}).of(code); } catch(e){ return code; } })();
 const langName = (code)=> code==='_other'? t('hkOther') : (()=>{ try { const n = new Intl.DisplayNames([LANG], {type:'language'}).of(code); return n.charAt(0).toUpperCase()+n.slice(1); } catch(e){ return code; } })();
 // "What happened per country and language" card: this edition compared with the one before.
-function originHighlightsCard(C, L){
-  const y = CUR_YEAR, y0 = YEARS[YEARS.length-2], last = YEARS.length-1;
+function originHighlightsCard(y, C, L){
+  const y0 = yearBefore(y), last = YEARS.indexOf(y);
   if(!y0) return '';
-  const cKeys = Object.keys(C.counts).sort((a,b)=> C.counts[b][last]-C.counts[a][last]);
-  const lands = yearStats(cKeys, s=> metaOf(s.a).c), langs = yearStats(Object.keys(L.counts).filter(l=> l!=='en'), songLang);
+  const cKeys = Object.keys(C.counts).sort((a,b)=> C.counts[b].at(-1)-C.counts[a].at(-1));
+  const lands = yearStats(cKeys, s=> metaOf(s.a).c, 500, y), langs = yearStats(Object.keys(L.counts).filter(l=> l!=='en'), songLang, 500, y);
   const land = (x, sub, note)=> hlRow(regionName(x.g), countryColor(x.g, cKeys), sub, note);
   const lang = (x, sub, name=langName(x.g))=> hlRow(name, LANG_COLORS[x.g] ?? '#9b958a', sub);
   const by = (list, f)=> [...list].sort((a,b)=> f(b)-f(a));
@@ -2087,16 +2114,16 @@ function originHighlightsCard(C, L){
   const changeTop = (x)=> `${t('ghSongs', x.top0, x.top)} ${hlMove(gainTop(x), Math.abs(gainTop(x)))}`;
   // the best and the worst of a list, only if they really went up or down
   const ends = (list, f)=>{ const r = by(list, f); return [...r.slice(0,1).filter(x=> f(x)>0), ...r.slice(-1).filter(x=> f(x)<0)]; };
-  const record = (x)=> x.n>x.max && x.n>=10;   // a record of 2 or 3 songs says little
+  const record = (x)=> hasRecords(y) && x.n>x.max && x.n>=10;   // a record of 2 or 3 songs says little
   const climb = by(lands, x=> x.upShare).find(x=> x.stay.length>=30);
   const usUk = (yi)=> (C.share.US?.[yi] ?? 0) + (C.share.GB?.[yi] ?? 0), nonEn = (yi)=> 100 - (L.share.en?.[yi] ?? 0);
   return `<div class="card has-icon year-card">${YEAR_ICON}
-      <h3>${t('hhTitle')} <span class="tag">${t('fhTag', y0, y)}</span></h3>
+      ${yearHead(t('hhTitle', oldYear(y)), y)}
       <p class="fh-intro">${t('hhIntro', fmtPct(usUk(last-1)), fmtPct(usUk(last)), fmtPct(nonEn(last-1)), fmtPct(nonEn(last)), y0, y)}</p>
       <div class="fh-grid">
         ${hlTile(t('hhWin'), by(lands, gain).filter(x=> gain(x)>0).slice(0,2).map(x=> land(x, change(x))).join(''))}
         ${hlTile(t('hhLose'), by(lands, gain).reverse().filter(x=> gain(x)<0).slice(0,2).map(x=> land(x, change(x))).join(''))}
-        ${hlTile(t('hhRecord'), [...by(lands, x=> x.n).filter(record).slice(0,2).map(x=> land(x, t('ghRecordSub', x.n, x.max))), ...by(langs, x=> x.n).filter(record).slice(0,1).map(x=> lang(x, t('ghRecordSub', x.n, x.max), t('hhLangName', langName(x.g))))].join(''))}
+        ${hlTile(t('hhRecord', oldYear(y)), [...by(lands, x=> x.n).filter(record).slice(0,2).map(x=> land(x, t('ghRecordSub', x.n, x.max))), ...by(langs, x=> x.n).filter(record).slice(0,1).map(x=> lang(x, t('ghRecordSub', x.n, x.max), t('hhLangName', langName(x.g))))].join(''))}
         ${hlTile(t('hhTop'), ends(lands, gainTop).map(x=> land(x, changeTop(x))).join(''))}
         ${hlTile(t('hhLang'), ends(langs, gain).map(x=> lang(x, change(x))).join(''))}
         ${hlTile(t('ghClimb'), climb && climb.upShare>50? land(climb, t('ghClimbSub', fmtPct(climb.upShare,0)), hlSongLine(t('ghClimbSong'), climb.best, `#${posIn(climb.best,y0)} → #${posIn(climb.best,y)}`)) : '')}
@@ -2124,7 +2151,7 @@ function renderHerkomst(){
       <div class="kpi"><div class="num">${nCountries}</div><div class="label">${t('hkKpiCountries', CUR_YEAR)}</div></div>
       <div class="kpi"><div class="num">${fmtPct(nonEn,0)}<small>%</small></div><div class="label">${t('hkKpiNonEn', CUR_YEAR)}</div></div>
     </div>
-    ${originHighlightsCard(C, L)}
+    ${yearCard('herkomst', y=> originHighlightsCard(y, C, L))}
     <div class="grid-2">
       <div class="card">
         <h3>${t('hkCountriesTitle', CUR_YEAR)}</h3>
