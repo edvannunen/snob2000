@@ -118,6 +118,23 @@
   .grid-2{ display:grid; grid-template-columns:1.1fr .9fr; gap:20px;}
   @media(max-width:820px){ .grid-2{grid-template-columns:1fr;} }
 
+  /* ---------- FEMALE VOCALS: STRIKING CHANGES ---------- */
+  .fh-intro{ color:#5a564e; font-size:14px; line-height:1.55; margin:0 0 16px; }
+  .fh-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  .fh-tile{ background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:14px 16px; min-width:0; }
+  .fh-wide{ grid-column:1/-1; }
+  .fh-label{ font-size:11px; letter-spacing:.5px; text-transform:uppercase; color:var(--red); margin-bottom:10px; }
+  .fh-song{ font-size:14px; line-height:1.4; min-width:0; }
+  .fh-song + .fh-song{ margin-top:10px; }
+  .fh-song strong, .fh-song span:not([class]), .fh-song small{ display:block; }
+  .fh-song span:not([class]){ color:#5a564e; }
+  .fh-song small{ font-size:12px; color:#6b665b; margin-top:2px; }
+  .fh-tile p{ margin:8px 0 0; font-size:12.5px; color:#6b665b; line-height:1.45; }
+  .fh-row{ display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
+  .fh-row .fh-song + .fh-song{ margin-top:0; }
+  @media(max-width:900px){ .fh-grid{ grid-template-columns:repeat(2,1fr); } }
+  @media(max-width:560px){ .fh-grid{ grid-template-columns:1fr; } }
+
   /* ---------- FORM CONTROLS ---------- */
   select, input[type=text]{
     font-family:'Inter'; font-size:14px; padding:9px 12px; border-radius:8px; border:1px solid var(--line);

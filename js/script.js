@@ -71,6 +71,12 @@ const STRINGS = {
     zgKpiChangeSub:(a,b)=> `van ${a}% naar ${b}% van de nummers`,
     zgKpiTop:(y)=> `vrouwelijke zang in de top 100 van ${y}`,
     zgWhole:(y)=> `De hele lijst in ${y}`,
+    fhTitle:'De meest in het oog springende veranderingen met de vrouwelijke zang', fhTag:(a,b)=> `${b} t.o.v. ${a}`,
+    fhIntro:(n,d,y0,rec)=> `<strong>${n}</strong> nummers met vrouwelijke zang, ${d===0? `evenveel als in ${y0}` : `${Math.abs(d)} ${d>0?'meer':'minder'} dan in ${y0}`}${rec? ' en het hoogste aantal ooit' : ''}. Nummers met gemengde zang tellen hier niet mee.`,
+    fhTop100:'Grootste sprong naar de top 100', fhUp:'Grootste stijger', fhDown:'Grootste daler', fhNew:'Hoogste nieuwe nummers', fhBack:'Hoogste terugkeer',
+    fhT2k:(y)=> `Eruit: stonden in de Top 2000 van ${y}`, fhMost:'Meeste nummers', fhPlaces:(n)=> `${n} ${n===1?'plaats':'plaatsen'}`, fhNewTag:'nieuw', fhLast:(y,p)=> `laatst in ${y} op #${p}`,
+    fhBackArtist:(a,y,n)=> `${a} stond in ${y} niet in de lijst, nu met ${n} nummers.`, fhWas:(p,y)=> `#${p} in ${y}`,
+    fhMostNow:(n,o,y)=> `${n} nummers, ${n===o? `evenveel als in ${y}` : `in ${y} ${o}`}`, fhMostPrev:(a,o,n)=> `${a} gaat van ${o} naar ${n}.`,
     zgBands:(y)=> `Per deel van de lijst in ${y}`,
     zgChartTitle:'Vrouwen, gemengd en instrumentaal per editie',
     zgTableTitle:(y)=> `Hoogst genoteerd in ${y}`,
@@ -262,6 +268,12 @@ const STRINGS = {
     zgKpiChangeSub:(a,b)=> `from ${a}% to ${b}% of the songs`,
     zgKpiTop:(y)=> `female vocals in the ${y} top 100`,
     zgWhole:(y)=> `The whole list in ${y}`,
+    fhTitle:'The most striking changes in female vocals', fhTag:(a,b)=> `${b} vs ${a}`,
+    fhIntro:(n,d,y0,rec)=> `<strong>${n}</strong> songs with female vocals, ${d===0? `the same as in ${y0}` : `${Math.abs(d)} ${d>0?'more':'fewer'} than in ${y0}`}${rec? ' and the highest number ever' : ''}. Songs with mixed vocals are not included here.`,
+    fhTop100:'Biggest jump into the top 100', fhUp:'Biggest climber', fhDown:'Biggest faller', fhNew:'Highest new songs', fhBack:'Highest return',
+    fhT2k:(y)=> `Out: they were in the ${y} Top 2000`, fhMost:'Most songs', fhPlaces:(n)=> `${n} ${n===1?'place':'places'}`, fhNewTag:'new', fhLast:(y,p)=> `last in ${y} at #${p}`,
+    fhBackArtist:(a,y,n)=> `${a} was not in the ${y} list and now has ${n} songs.`, fhWas:(p,y)=> `#${p} in ${y}`,
+    fhMostNow:(n,o,y)=> `${n} songs, ${n===o? `the same as in ${y}` : `${o} in ${y}`}`, fhMostPrev:(a,o,n)=> `${a} goes from ${o} to ${n}.`,
     zgBands:(y)=> `By part of the list in ${y}`,
     zgChartTitle:'Female, mixed and instrumental per edition',
     zgTableTitle:(y)=> `Highest ranked in ${y}`,
@@ -1794,6 +1806,45 @@ const VOICES = {
 };
 const voiceName = (v)=> VOICES[v][LANG];
 let zangFilter = 'f';
+// "Most striking changes" card: songs with a female voice, this edition compared with the one before.
+function femaleHighlightsCard(){
+  const y = CUR_YEAR, y0 = YEARS[YEARS.length-2];
+  const fem = SONGS.filter(s=> songVoice(s)==='f');
+  const inYear = (yr)=> fem.filter(s=> posIn(s,yr)!==null);
+  const now = inYear(y), prev = inYear(y0);
+  if(!now.length || !prev.length) return '';
+  const diff = (s)=> posIn(s,y0)-posIn(s,y);
+  const byPos = (yr)=> (a,b)=> posIn(a,yr)-posIn(b,yr);
+  const both = now.filter(s=> posIn(s,y0)!==null).sort((a,b)=> diff(b)-diff(a));
+  const came = now.filter(s=> posIn(s,y0)===null).sort(byPos(y));
+  const lastYear = (s)=> YEARS.filter(yr=> yr<y && posIn(s,yr)!==null).pop();
+  const fresh = came.filter(s=> !lastYear(s)), back = came.filter(s=> lastYear(s))[0];
+  const toTop2000 = prev.filter(s=> codeIn(s,y)==='T').sort(byPos(y0));
+  const perArtist = (list)=> list.reduce((m,s)=> m.set(s.a,(m.get(s.a)||0)+1), new Map());
+  const nNow = perArtist(now), nPrev = perArtist(prev);
+  const leaders = (m)=>{ const max = Math.max(...m.values()); return [...m.keys()].filter(a=> m.get(a)===max); };
+
+  const song = (s, sub)=> `<div class="fh-song"><strong>${esc(s.a)}</strong><span>${esc(s.t)}</span><small class="mono">${sub}</small></div>`;
+  const moved = (s)=>{ const d = diff(s); return `#${posIn(s,y0)} → #${posIn(s,y)} <span class="${d>0?'move-up':'move-down'}">${d>0?'▲':'▼'} ${t('fhPlaces', Math.abs(d))}</span>`; };
+  const tile = (label, body, wide)=> body? `<div class="fh-tile${wide?' fh-wide':''}"><div class="fh-label mono">${label}</div>${body}</div>` : '';
+  const up = both.filter(s=> diff(s)>0), down = both.filter(s=> diff(s)<0);
+  const top = leaders(nNow), topN = nNow.get(top[0]);
+  const exTop = leaders(nPrev).filter(a=> !top.includes(a));
+
+  return `<div class="card">
+      <h3>${t('fhTitle')} <span class="tag">${t('fhTag', y0, y)}</span></h3>
+      <p class="fh-intro">${t('fhIntro', now.length, now.length-prev.length, y0, YEARS.slice(0,-1).every(yr=> inYear(yr).length<now.length))}</p>
+      <div class="fh-grid">
+        ${tile(t('fhTop100'), up.filter(s=> posIn(s,y0)>100 && posIn(s,y)<=100).slice(0,2).map(s=> song(s, moved(s))).join(''))}
+        ${tile(t('fhNew'), fresh.slice(0,2).map(s=> song(s, `#${posIn(s,y)} <span class="move-new">${t('fhNewTag')}</span>`)).join(''))}
+        ${tile(t('fhUp'), up.slice(0,1).map(s=> song(s, moved(s))).join(''))}
+        ${tile(t('fhDown'), down.slice(-1).map(s=> song(s, moved(s))).join(''))}
+        ${tile(t('fhBack'), back? song(back, `#${posIn(back,y)} · ${t('fhLast', lastYear(back), posIn(back,lastYear(back)))}`) + (!nPrev.has(back.a) && nNow.get(back.a)>1? `<p>${esc(t('fhBackArtist', back.a, y0, nNow.get(back.a)))}</p>` : '') : '')}
+        ${tile(t('fhMost'), top.slice(0,3).map(a=> `<div class="fh-song"><strong>${esc(a)}</strong><small class="mono">${t('fhMostNow', topN, nPrev.get(a)||0, y0)}</small></div>`).join('') + exTop.slice(0,2).map(a=> `<p>${esc(t('fhMostPrev', a, nPrev.get(a), nNow.get(a)||0))}</p>`).join(''))}
+        ${tile(t('fhT2k', y0), toTop2000.length? `<div class="fh-row">${toTop2000.slice(0,4).map(s=> song(s, t('fhWas', posIn(s,y0), y0))).join('')}</div>` : '', true)}
+      </div>
+    </div>`;
+}
 function renderZang(){
   const panel = document.getElementById('panel-zang');
   if(!hasMeta()){ panel.innerHTML = `<div class="card empty-hint">${t('gnNoData')}</div>`; return; }
@@ -1820,6 +1871,7 @@ function renderZang(){
       <div class="kpi"><div class="num">${sign(change)}<small>%</small></div><div class="label">${t('zgKpiChange', change>=0, YEARS[0])}</div><div class="sub">${t('zgKpiChangeSub', fmtPct(sh('f',0)), fmtPct(sh('f')))}</div></div>
       <div class="kpi"><div class="num">${fmtPct(topFemale,0)}<small>%</small></div><div class="label">${t('zgKpiTop', CUR_YEAR)}</div><div class="sub">${t('zgCoverage', bandRows[0].known, 100)}</div></div>
     </div>
+    ${femaleHighlightsCard()}
     <div class="card">
       <div class="share-label mono" style="margin-top:0">${t('zgWhole', CUR_YEAR)}</div>
       ${shareBar(keys.map(v=> ({key:null, label:voiceName(v), pct:sh(v), color:VOICES[v].c})))}
