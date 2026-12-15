@@ -369,6 +369,5 @@
 .card.has-icon{position:relative;}
 .card.has-icon > h3{padding-right:40px;}
 .card-icon{position:absolute; top:18px; right:clamp(14px,3vw,24px); height:28px; width:auto; pointer-events:none;}
-.card.year-card > h3{padding-right:64px;}
-.year-card > .card-icon{top:14px; height:40px;}
+.card.year-card > h3{padding-right:48px;}
 .year-card > h3 .tag{display:inline-block; white-space:nowrap;}
