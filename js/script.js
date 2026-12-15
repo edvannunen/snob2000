@@ -216,6 +216,9 @@ const STRINGS = {
     arThSongs:'Nummers (totaal)', arThYears:'Jaargangen actief', arThCur:(y)=> `In ${y}`,
 
     // decennia
+    dhTitle:'Wat gebeurde er het afgelopen jaar per decennium?',
+    dhIntro:(a,b,y0,y)=> `Een nummer in de lijst van ${y} is gemiddeld <strong>${b} jaar</strong> oud, in ${y0} was dat <strong>${a} jaar</strong>.`,
+    dhTop:'In de top 100', dhYears:'Jaartallen', dhMost:(y,n)=> `Meeste nummers: ${y} (${n}).`, dhOwn:(y)=> `Muziek uit ${y} zelf`, dhOwnSub:(n,m,y0)=> `${n} ${n===1?'nummer':'nummers'}, in ${y0} waren dat er ${m}`, dhNew:'Hoogste nieuwe nummer per decennium',
     dcKicker:'Muziekgeschiedenis', dcTitle:'Decennium &amp; jaartallen verdeling',
     dcIntro:'Uit welk decennium of jaartal komen de nummers in de SNOB 2000, gebaseerd op releasejaar. Klik op een decennium voor een uitsplitsing naar de jaartallen.',
     dcGroupBy:'VERDELING PER', dcDecade:'Decennium', dcYear:'Jaartal',
@@ -421,6 +424,9 @@ const STRINGS = {
     arThSongs:'Songs (total)', arThYears:'Editions active', arThCur:(y)=> `In ${y}`,
 
     // decennia
+    dhTitle:'What happened per decade in the past year?',
+    dhIntro:(a,b,y0,y)=> `A song in the ${y} list is <strong>${b} years</strong> old on average; in ${y0} that was <strong>${a} years</strong>.`,
+    dhTop:'In the top 100', dhYears:'Release years', dhMost:(y,n)=> `Most songs: ${y} (${n}).`, dhOwn:(y)=> `Music from ${y} itself`, dhOwnSub:(n,m,y0)=> `${n} ${n===1?'song':'songs'}, in ${y0} it was ${m}`, dhNew:'Highest new song per decade',
     dcKicker:'Music history', dcTitle:'Decade &amp; release year breakdown',
     dcIntro:'Which decade or year do the SNOB 2000 songs come from, based on release year. Click a decade for a breakdown by year.',
     dcGroupBy:'GROUP BY', dcDecade:'Decade', dcYear:'Year',
@@ -1272,6 +1278,42 @@ let decadeChartObj = null;
 let decadeGranularity = 'decade'; // 'decade' | 'year'
 let decadeYearFilter = 'all'; // 'all' or a jaargang (number)
 let decadeDrill = null; // e.g. 1990 -> drilled into the years 1990-1999 (decade mode only)
+// "What happened per decade" card: this edition compared with the one before.
+function decadeHighlightsCard(){
+  const y = CUR_YEAR, y0 = YEARS[YEARS.length-2];
+  if(!y0) return '';
+  const decadeOf = (s)=> s.y? Math.floor(s.y/10)*10 : null;
+  const uniq = (f)=> [...new Set(SONGS.map(f))].filter(Boolean);
+  const decades = yearStats(uniq(decadeOf), decadeOf, 100);
+  const years = yearStats(uniq(s=> s.y), s=> s.y, 100);
+  const inYear = (yr)=> SONGS.filter(s=> s.y && posIn(s,yr)!==null);
+  const age = (yr)=>{ const l = inYear(yr); return l.reduce((n,s)=> n + yr-s.y, 0)/l.length; };
+  const own = (yr)=> inYear(yr).filter(s=> s.y===yr).sort((a,b)=> posIn(a,yr)-posIn(b,yr));
+  const by = (list, f)=> [...list].sort((a,b)=> f(b)-f(a));
+  const gain = (x)=> x.n-x.n0, gainTop = (x)=> x.top-x.top0;
+  const row = (x, sub, note)=> hlRow(x.g%10===0 && decades.includes(x)? x.g+'s' : String(x.g), null, sub, note);
+  const change = (x)=> `${t('ghSongs', x.n0, x.n)} ${hlMove(gain(x), Math.abs(gain(x)))}`;
+  const changeTop = (x)=> `${t('ghSongs', x.top0, x.top)} ${hlMove(gainTop(x), Math.abs(gainTop(x)))}`;
+  const ends = (list, f)=>{ const r = by(list, f); return [...r.slice(0,1).filter(x=> f(x)>0), ...r.slice(-1).filter(x=> f(x)<0)]; };
+  const flow = (x)=> esc(t('ghFlow', x.fresh.length, x.back, x.left.length));
+  const win = by(decades, gain)[0], lose = by(decades, gain).at(-1);
+  const most = by(years, x=> x.n)[0], ownNow = own(y);
+  // the edition's own year always starts from zero, so it would always win
+  const yearEnds = ends(years.filter(x=> x.g<y), gain);
+  return `<div class="card">
+      <h3>${t('dhTitle')} <span class="tag">${t('fhTag', y0, y)}</span></h3>
+      <p class="fh-intro">${t('dhIntro', fmtPct(age(y0)), fmtPct(age(y)), y0, y)}</p>
+      <div class="fh-grid">
+        ${hlTile(t('ghWin'), gain(win)>0? row(win, change(win), flow(win)) : '')}
+        ${hlTile(t('ghLose'), gain(lose)<0? row(lose, change(lose), `${flow(lose)}<br>${hlSongLine(t('ghLeft'), lose.left[0], lose.left[0]? t('fhWas', posIn(lose.left[0],y0), y0) : '')}`) : '')}
+        ${hlTile(t('ghRecord'), by(decades, x=> x.n).filter(x=> x.n>x.max && x.n>=10).slice(0,2).map(x=> row(x, t('ghRecordSub', x.n, x.max))).join(''))}
+        ${hlTile(t('dhTop'), ends(decades, gainTop).map(x=> row(x, changeTop(x))).join(''))}
+        ${hlTile(t('dhYears'), yearEnds.map(x=> row(x, change(x))).join('') + `<p>${esc(t('dhMost', most.g, most.n))}</p>`)}
+        ${hlTile(t('dhOwn', y), ownNow.length? `<div class="fh-song"><small class="mono">${t('dhOwnSub', ownNow.length, own(y0).length, y0)}</small></div>${ownNow.slice(0,2).map(s=> hlSong(s, `#${posIn(s,y)}`)).join('')}` : '')}
+        ${hlTile(t('dhNew'), `<div class="fh-row">${decades.filter(x=> x.fresh.length).sort((a,b)=> posIn(a.fresh[0],y)-posIn(b.fresh[0],y)).slice(0,5).map(x=> hlSong(x.fresh[0], `#${posIn(x.fresh[0],y)} · ${x.g}s`)).join('')}</div>`, true)}
+      </div>
+    </div>`;
+}
 function renderDecennia(){
   const panel = document.getElementById('panel-decennia');
   panel.innerHTML = `
@@ -1280,6 +1322,7 @@ function renderDecennia(){
       <h2 class="h2-icon">${t('dcTitle')} ${headIcon('jaartallen','')}</h2>
       <p>${t('dcIntro')}</p>
     </div>
+    ${decadeHighlightsCard()}
     <div class="card">
       <div class="controls">
         <label class="mono" style="font-size:12px;color:#8a8578;">${t('dcGroupBy')}</label>
@@ -1853,11 +1896,11 @@ let zangFilter = 'f';
 function hlSong(s, sub){ return `<div class="fh-song"><strong>${esc(s.a)}</strong><span>${esc(s.t)}</span><small class="mono">${sub}</small></div>`; }
 function hlTile(label, body, wide){ return body? `<div class="fh-tile${wide?' fh-wide':''}"><div class="fh-label mono">${label}</div>${body}</div>` : ''; }
 function hlMove(d, text){ return `<span class="${d>0?'move-up':'move-down'}">${d>0?'▲':'▼'} ${text}</span>`; }
-function hlName(name, color){ return `<i class="fh-dot" style="background:${color}"></i>${esc(name)}`; }
+function hlName(name, color){ return `${color? `<i class="fh-dot" style="background:${color}"></i>` : ''}${esc(name)}`; }
 function hlRow(name, color, sub, note){ return `<div class="fh-song"><strong>${hlName(name, color)}</strong><small class="mono">${sub}</small></div>${note? `<p>${note}</p>` : ''}`; }
 function hlSongLine(label, s, pos){ return s? `${esc(label)} ${esc(s.a)} – ${esc(s.t)} (${pos})` : ''; }
 // Per group (genre, country, language): what changed between the previous and the current edition.
-function yearStats(keys, keyOf){
+function yearStats(keys, keyOf, topN=500){
   const y = CUR_YEAR, y0 = YEARS[YEARS.length-2];
   return keys.map(g=>{
     const songs = SONGS.filter(s=> keyOf(s)===g);
@@ -1868,7 +1911,7 @@ function yearStats(keys, keyOf){
     const jump = (s)=> posIn(s,y0)-posIn(s,y);
     return { g, n:now.length, n0:prev.length, max:Math.max(...YEARS.slice(0,-1).map(yr=> inYear(yr).length)),
       fresh, back:came.length-fresh.length, left:prev.filter(s=> posIn(s,y)===null), stay,
-      top:now.filter(s=> posIn(s,y)<=500).length, top0:prev.filter(s=> posIn(s,y0)<=500).length,
+      top:now.filter(s=> posIn(s,y)<=topN).length, top0:prev.filter(s=> posIn(s,y0)<=topN).length,
       upShare: stay.length? stay.filter(s=> jump(s)>0).length/stay.length*100 : 0, best:[...stay].sort((a,b)=> jump(b)-jump(a))[0] };
   });
 }
