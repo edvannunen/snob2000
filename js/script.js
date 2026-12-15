@@ -3,6 +3,8 @@ const DATA = SNOB_DATA;
 const YEARS = DATA.years;
 const SONGS = DATA.songs;
 const CUR_YEAR = YEARS[YEARS.length-1]; // 2025
+// icon of the "Wat gebeurde er" cards; one file per edition, hidden when that file is missing
+const YEAR_ICON = `<img class="card-icon" src="assets/icon-terugblik-${CUR_YEAR}.png" alt="" onerror="this.remove()">`;
 const PALETTE = ['#c80000','#0c0c0d','#1e7d3c','#5b7fa6','#a9762c','#7b3fa0','#e07b00','#0e8a8a','#d4569b','#9b958a'];
 // Compare chart: Paul Tol's "muted" scheme (built to stay distinguishable with colour blindness),
 // plus a different point shape per song so colour is never the only clue.
@@ -216,6 +218,10 @@ const STRINGS = {
     arThSongs:'Nummers (totaal)', arThYears:'Jaargangen actief', arThCur:(y)=> `In ${y}`,
 
     // decennia
+    ysTitle:'Wat gebeurde er in de Snob 2000 in het afgelopen jaar?', ysRecords:'Meer dan ooit',
+    ysFemale:'nummers met vrouwelijke zang', ysGenre:(g)=> `nummers in het genre ${g}`, ysLang:(l)=> `nummers in het ${l}`, ysLand:(l)=> `nummers uit ${l}`, ysDecade:(d)=> `nummers uit de jaren ${d}`, ysBefore:(m)=> `eerder hooguit ${m}`,
+    ysGone:'Niet meer in de lijst:', ysGoneWin:(a,tt)=> `de vorige lijstwinnaar <strong>${tt}</strong> van ${a}, want winnaars mogen niet meer meedoen`,
+    ysGoneT:(n,a,tt)=> n===1? `<strong>${tt}</strong> van ${a}, dat in de Top 2000 stond` : `${n} nummers die in de Top 2000 stonden, waaronder <strong>${tt}</strong> van ${a}`, ysAnd:', en ',
     dhTitle:'Wat gebeurde er het afgelopen jaar per decennium?',
     dhIntro:(a,b,y0,y)=> `Een nummer in de lijst van ${y} is gemiddeld <strong>${b} jaar</strong> oud, in ${y0} was dat <strong>${a} jaar</strong>.`,
     dhTop:'In de top 100', dhYears:'Jaartallen', dhMost:(y,n)=> `Meeste nummers: ${y} (${n}).`, dhOwn:(y)=> `Muziek uit ${y} zelf`, dhOwnSub:(n,m,y0)=> `${n} ${n===1?'nummer':'nummers'}, in ${y0} waren dat er ${m}`, dhNew:'Hoogste nieuwe nummer per decennium',
@@ -424,6 +430,10 @@ const STRINGS = {
     arThSongs:'Songs (total)', arThYears:'Editions active', arThCur:(y)=> `In ${y}`,
 
     // decennia
+    ysTitle:'What happened in the Snob 2000 in the past year?', ysRecords:'More than ever',
+    ysFemale:'songs with female vocals', ysGenre:(g)=> `songs in the genre ${g}`, ysLang:(l)=> `songs in ${l}`, ysLand:(l)=> `songs from ${l}`, ysDecade:(d)=> `songs from the ${d}s`, ysBefore:(m)=> `never more than ${m} before`,
+    ysGone:'No longer in the list:', ysGoneWin:(a,tt)=> `last winner <strong>${tt}</strong> by ${a}, because winners can't take part again`,
+    ysGoneT:(n,a,tt)=> n===1? `<strong>${tt}</strong> by ${a}, which was in the Top 2000` : `${n} songs that were in the Top 2000, including <strong>${tt}</strong> by ${a}`, ysAnd:', and ',
     dhTitle:'What happened per decade in the past year?',
     dhIntro:(a,b,y0,y)=> `A song in the ${y} list is <strong>${b} years</strong> old on average; in ${y0} that was <strong>${a} years</strong>.`,
     dhTop:'In the top 100', dhYears:'Release years', dhMost:(y,n)=> `Most songs: ${y} (${n}).`, dhOwn:(y)=> `Music from ${y} itself`, dhOwnSub:(n,m,y0)=> `${n} ${n===1?'song':'songs'}, in ${y0} it was ${m}`, dhNew:'Highest new song per decade',
@@ -625,6 +635,51 @@ function showToast(message){
 }
 
 /* ============ 1. OVERZICHT ============ */
+// The story of an edition, written by hand each year. Only shown while that edition is the newest one.
+const YEAR_STORY = {
+  2026: {
+    nl: [
+      '<strong>Het werd het jaar van Fontaines D.C.</strong> Starburster kwam in 2024 binnen op #186, klom naar #4 en is nu de nieuwe nummer 1. Boys In The Better Land staat op #2. Niet eerder stond één artiest op de eerste twee plaatsen. Met I Love You op #7 heeft de band er drie in de top 10.',
+      '<strong>Ierland deed het sowieso goed.</strong> Met 50 nummers staan er meer Ierse nummers in de lijst dan ooit. De grootste stijger is ook Iers: Falling Slowly van The Swell Season, van #1782 naar #178. Onder de hoogste nieuwe nummers staan Madra Salach (#143) en Bleech 9:3 (#163).',
+      '<strong>Verder is de lijst trouwer dan ooit.</strong> 1.586 nummers stonden er vorig jaar ook al in, het hoogste aantal tot nu toe. Er kwamen maar 112 nieuwe nummers bij, het laagste aantal ooit. De hoogste daarvan is Fabienk van Angine de Poitrine (#36).',
+    ],
+    en: [
+      '<strong>It was the year of Fontaines D.C.</strong> Starburster entered at #186 in 2024, climbed to #4 and is now the new number 1. Boys In The Better Land is at #2. Never before did one artist hold the first two places. With I Love You at #7, the band has three songs in the top 10.',
+      '<strong>Ireland did well all round.</strong> With 50 songs, there are more Irish songs in the list than ever. The biggest climber is Irish too: Falling Slowly by The Swell Season, from #1782 to #178. Madra Salach (#143) and Bleech 9:3 (#163) are among the highest new songs.',
+      '<strong>Apart from that, the list is more loyal than ever.</strong> 1,586 songs were also in last year\'s list, the highest number so far. Only 112 new songs came in, the lowest number ever. The highest of those is Fabienk by Angine de Poitrine (#36).',
+    ],
+  },
+};
+// Home page card: the written story, plus records and drop-outs taken from the data.
+function yearStoryCard(){
+  const story = YEAR_STORY[CUR_YEAR]?.[LANG];
+  if(!story) return '';
+  const y = CUR_YEAR, y0 = YEARS[YEARS.length-2];
+  const uniq = (f)=> [...new Set(SONGS.map(f))].filter(Boolean);
+  // largest group that has more songs than in any earlier edition
+  const record = (keys, f)=> yearStats(keys, f).filter(x=> x.n>x.max && x.n>=10).sort((a,b)=> b.n-a.n)[0];
+  const tile = (tab, x, label)=> x? kpiTile(tab, `<div class="num">${fmtNum(x.n)}</div><div class="label">${esc(label(x.g))}</div><div class="sub">${t('ysBefore', fmtNum(x.max))}</div>`) : '';
+  let records = '';
+  if(typeof SNOB_GENRES!=='undefined') records += tile('genres', record(Object.keys(GENRE_NAMES), s=> artistGenre(s.a)), g=> t('ysGenre', genreName(g)));
+  if(hasMeta()){
+    const lang = record(uniq(songLang).filter(l=> l!=='en'), songLang);
+    records = tile('zang', record(['f'], songVoice), ()=> t('ysFemale')) + records
+      + (lang? tile('herkomst', lang, l=> t('ysLang', langName(l))) : tile('herkomst', record(uniq(s=> metaOf(s.a).c), s=> metaOf(s.a).c), c=> t('ysLand', regionName(c))));
+  }
+  const decadeOf = (s)=> s.y? Math.floor(s.y/10)*10 : null;
+  records += tile('decennia', record(uniq(decadeOf), decadeOf), d=> t('ysDecade', d));
+  const out = SONGS.filter(s=> posIn(s,y0)!==null && posIn(s,y)===null).sort((a,b)=> posIn(a,y0)-posIn(b,y0));
+  const toTop2000 = out.filter(s=> codeIn(s,y)==='T');
+  const gone = [];
+  if(out[0] && posIn(out[0],y0)===1) gone.push(t('ysGoneWin', esc(out[0].a), esc(out[0].t)));
+  if(toTop2000.length) gone.push(t('ysGoneT', toTop2000.length, esc(toTop2000[0].a), esc(toTop2000[0].t)));
+  return `<div class="card has-icon year-card year-story">${YEAR_ICON}
+      <h3>${t('ysTitle')} <span class="tag">${t('fhTag', y0, y)}</span></h3>
+      <div class="year-story-text">${story.map(x=> `<p>${x}</p>`).join('')}</div>
+      ${records? `<div class="fh-label mono">${t('ysRecords')}</div><div class="kpi-grid">${records}</div>` : ''}
+      ${gone.length? `<p class="year-story-gone">${t('ysGone')} ${gone.join(t('ysAnd'))}.</p>` : ''}
+    </div>`;
+}
 function renderOverzicht(){
   const panel = document.getElementById('panel-overzicht');
 
@@ -694,6 +749,8 @@ function renderOverzicht(){
       ${kpiTile('halloffame', `<div class="num">${recordCount}<small> ${t('yrsShort')}</small></div><div class="label">${t('kpiRecord')}</div><div class="sub">${esc(songLabel(recordHolder))}${all14.length>1 ? t('andMore', all14.length-1) : ''}</div>`)}
       ${topReleaseYear ? kpiTile('decennia', `<div class="num">${topReleaseYear.year}</div><div class="label">${t('kpiTopRelease')}</div><div class="sub">${t('nSongs', fmtNum(topReleaseYear.count))}</div>`) : ''}
     </div>
+
+    ${yearStoryCard()}
 
     <div class="card has-icon"><img class="card-icon" src="assets/icon-verloop.png" alt="">
       <h3>${t('turnoverTitle')} <span class="tag">${t('turnoverTag')}</span></h3>
@@ -1300,7 +1357,7 @@ function decadeHighlightsCard(){
   const most = by(years, x=> x.n)[0], ownNow = own(y);
   // the edition's own year always starts from zero, so it would always win
   const yearEnds = ends(years.filter(x=> x.g<y), gain);
-  return `<div class="card">
+  return `<div class="card has-icon year-card">${YEAR_ICON}
       <h3>${t('dhTitle')} <span class="tag">${t('fhTag', y0, y)}</span></h3>
       <p class="fh-intro">${t('dhIntro', fmtPct(age(y0)), fmtPct(age(y)), y0, y)}</p>
       <div class="fh-grid">
@@ -1642,7 +1699,7 @@ function genreHighlightsCard(keys, color, rockShare){
   const win = by(gain)[0], lose = by(gain).at(-1);
   // small genres swing too easily: only those with at least 50 songs in both lists
   const climb = by(x=> x.upShare).find(x=> x.stay.length>=50);
-  return `<div class="card">
+  return `<div class="card has-icon year-card">${YEAR_ICON}
       <h3>${t('ghTitle')} <span class="tag">${t('fhTag', y0, y)}</span></h3>
       <p class="fh-intro">${t('ghIntro', fmtPct(rockShare[last-1]), fmtPct(rockShare[last]), y0, y)}</p>
       <div class="fh-grid">
@@ -1939,7 +1996,7 @@ function femaleHighlightsCard(){
   const top = leaders(nNow), topN = nNow.get(top[0]);
   const exTop = leaders(nPrev).filter(a=> !top.includes(a));
 
-  return `<div class="card">
+  return `<div class="card has-icon year-card">${YEAR_ICON}
       <h3>${t('fhTitle')} <span class="tag">${t('fhTag', y0, y)}</span></h3>
       <p class="fh-intro">${t('fhIntro', now.length, now.length-prev.length, y0, YEARS.slice(0,-1).every(yr=> inYear(yr).length<now.length))}</p>
       <div class="fh-grid">
@@ -2033,7 +2090,7 @@ function originHighlightsCard(C, L){
   const record = (x)=> x.n>x.max && x.n>=10;   // a record of 2 or 3 songs says little
   const climb = by(lands, x=> x.upShare).find(x=> x.stay.length>=30);
   const usUk = (yi)=> (C.share.US?.[yi] ?? 0) + (C.share.GB?.[yi] ?? 0), nonEn = (yi)=> 100 - (L.share.en?.[yi] ?? 0);
-  return `<div class="card">
+  return `<div class="card has-icon year-card">${YEAR_ICON}
       <h3>${t('hhTitle')} <span class="tag">${t('fhTag', y0, y)}</span></h3>
       <p class="fh-intro">${t('hhIntro', fmtPct(usUk(last-1)), fmtPct(usUk(last)), fmtPct(nonEn(last-1)), fmtPct(nonEn(last)), y0, y)}</p>
       <div class="fh-grid">

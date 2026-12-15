@@ -118,6 +118,13 @@
   .grid-2{ display:grid; grid-template-columns:1.1fr .9fr; gap:20px;}
   @media(max-width:820px){ .grid-2{grid-template-columns:1fr;} }
 
+  /* ---------- HOME: STORY OF THE YEAR ---------- */
+  .year-story-text p{ margin:0 0 14px; font-size:15.5px; line-height:1.65; color:#3d3a34; }
+  .year-story .fh-label{ margin:20px 0 10px; }
+  .year-story .kpi-grid{ margin-bottom:16px; }
+  .year-story .kpi{ box-shadow:none; background:var(--paper); }
+  .year-story-gone{ margin:0; font-size:14px; line-height:1.55; color:#5a564e; }
+
   /* ---------- FEMALE VOCALS: STRIKING CHANGES ---------- */
   .fh-intro{ color:#5a564e; font-size:14px; line-height:1.55; margin:0 0 16px; }
   .fh-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
@@ -362,3 +369,6 @@
 .card.has-icon{position:relative;}
 .card.has-icon > h3{padding-right:40px;}
 .card-icon{position:absolute; top:18px; right:clamp(14px,3vw,24px); height:28px; width:auto; pointer-events:none;}
+.card.year-card > h3{padding-right:64px;}
+.year-card > .card-icon{top:14px; height:40px;}
+.year-card > h3 .tag{display:inline-block; white-space:nowrap;}
