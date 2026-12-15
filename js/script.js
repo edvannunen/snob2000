@@ -199,12 +199,12 @@ const STRINGS = {
 
     // lijstverlaters
     vlKicker:'Uit de lijst', vlTitle:'Lijstverlaters',
-    vlIntro:'Nummers die het jaar ervoor nog in de lijst stonden en in de gekozen jaargang verdwenen. Lijstwinnaars mogen sinds 2018 sowieso niet meer meedoen. Ook een nummer dat het jaar ervoor in de Top 2000 stond, valt af; sommige komen later gelukkig weer terug.',
+    vlIntro:'Nummers die het jaar ervoor nog in de lijst stonden en in de gekozen jaargang verdwenen. Lijstwinnaars mogen vanaf 2019 sowieso niet meer meedoen. Ook een nummer dat het jaar ervoor in de Top 2000 stond, valt af; sommige komen later gelukkig weer terug.',
     vlChartTitle:'Verloop per jaargang', vlChartTag:'lijstverlaters',
     vlCardTitle:'Uit de lijst verdwenen', vlCount:(n,y)=> `${n} weg in ${y}`,
     vlTopTitle:'Hoogste lijstverlaters ooit', vlTopTag:'top 15, alle jaargangen', vlTopNote:'Lijstwinnaars mogen niet meer meedoen en staan hier niet bij.',
     vwTitle:'Van Snob-winnaar naar de Top 2000', vwTag:(n,m)=> `${n} van de ${m} winnaars`,
-    vwNote:()=> 'Vanaf 2018 mogen Snob 2000 lijstwinnaars daarna niet meer meedoen. Sommigen weten de Top 2000 te bereiken.',
+    vwNote:()=> 'Vanaf 2019 mogen Snob 2000 lijstwinnaars niet meer meedoen. Sommigen weten de Top 2000 te bereiken.',
     vwThWon:'Snob-winnaar', vwThT2k:'Top 2000',
     vwEvery:(f)=> `elk jaar sinds ${f}`, vwSpan:(f,l)=> `${f}–${l}`, vwTimes:(n,f,l)=> `${n}× tussen ${f} en ${l}`,
     vwBest:(p,y)=> `hoogste <b>#${p}</b> (${y})`, vwClimb:(p,y)=> `gestegen naar <b>#${p}</b> (${y})`,
@@ -219,9 +219,9 @@ const STRINGS = {
     arThSongs:'Nummers (totaal)', arThYears:'Jaargangen actief', arThCur:(y)=> `In ${y}`,
 
     // decennia
-    ysTitle:'Wat gebeurde er in de Snob 2000 in het afgelopen jaar?', ysRecords:'Meer dan ooit',
-    ysFemale:'nummers met vrouwelijke zang', ysGenre:(g)=> `nummers in het genre ${g}`, ysLang:(l)=> `nummers in het ${l}`, ysLand:(l)=> `nummers uit ${l}`, ysDecade:(d)=> `nummers uit de jaren ${d}`, ysBefore:(m)=> `eerder hooguit ${m}`,
-    ysGone:'Niet meer in de lijst:', ysGoneWin:(a,tt)=> `de vorige lijstwinnaar <strong>${tt}</strong> van ${a}, want winnaars mogen niet meer meedoen`,
+    ysTitle:(y)=> `Wat gebeurde er in de Snob 2000 ${y? `van ${y}` : 'in het afgelopen jaar'}?`, ysRecords:(old)=> old? 'Meer dan in eerdere lijsten' : 'Meer dan ooit',
+    ysFemale:'nummers met vrouwelijke zang', ysGenre:(g)=> `nummers in het genre ${g}`, ysLang:(l)=> `nummers in het ${l}`, ysLand:(l)=> `nummers uit ${l==='Verenigd Koninkrijk'? 'het ' : l==='Verenigde Staten'? 'de ' : ''}${l}`, ysDecade:(d)=> `nummers uit de jaren ${d}`, ysBefore:(m)=> `eerder hooguit ${m}`,
+    ysGone:'Niet meer in de lijst:', ysGoneWin:(a,tt)=> `de vorige lijstwinnaar <strong>${tt}</strong> van ${a}, want vanaf 2019 mogen winnaars niet meer meedoen`,
     ysGoneT:(n,a,tt)=> n===1? `<strong>${tt}</strong> van ${a}, dat in de Top 2000 stond` : `${n} nummers die in de Top 2000 stonden, waaronder <strong>${tt}</strong> van ${a}`, ysAnd:', en ',
     dhTitle:(y)=> `Wat gebeurde er ${y? `in ${y}` : 'het afgelopen jaar'} per decennium?`,
     ycPrev:'Vorig jaar', ycNext:'Volgend jaar', dhMissing:(a,y0,b,y)=> `Let op: van ${a} nummers uit ${y0} en ${b} uit ${y} is het releasejaar niet bekend. Die tellen hier niet mee.`,
@@ -412,12 +412,12 @@ const STRINGS = {
 
     // lijstverlaters
     vlKicker:'Out of the list', vlTitle:'Drop-outs',
-    vlIntro:'Songs that were in the list the year before and disappeared in the chosen edition. Since 2018, list winners can\'t take part again anyway. A song that was in the previous year\'s Top 2000 is also excluded; luckily, some come back later.',
+    vlIntro:'Songs that were in the list the year before and disappeared in the chosen edition. From 2019 on, list winners can\'t take part again anyway. A song that was in the previous year\'s Top 2000 is also excluded; luckily, some come back later.',
     vlChartTitle:'Turnover per edition', vlChartTag:'drop-outs',
     vlCardTitle:'Dropped out of the list', vlCount:(n,y)=> `${n} gone in ${y}`,
     vlTopTitle:'Highest-ever drop-outs', vlTopTag:'top 15, all editions', vlTopNote:'List winners can\'t take part again and are not shown here.',
     vwTitle:'From Snob winner to the Top 2000', vwTag:(n,m)=> `${n} of the ${m} winners`,
-    vwNote:()=> 'From 2018 on, Snob 2000 list winners can\'t take part again. Some go on to reach the Top 2000.',
+    vwNote:()=> 'From 2019 on, Snob 2000 list winners can\'t take part again. Some go on to reach the Top 2000.',
     vwThWon:'Snob winner', vwThT2k:'Top 2000',
     vwEvery:(f)=> `every year since ${f}`, vwSpan:(f,l)=> `${f}–${l}`, vwTimes:(n,f,l)=> `${n}× between ${f} and ${l}`,
     vwBest:(p,y)=> `highest <b>#${p}</b> (${y})`, vwClimb:(p,y)=> `climbing to <b>#${p}</b> (${y})`,
@@ -432,9 +432,9 @@ const STRINGS = {
     arThSongs:'Songs (total)', arThYears:'Editions active', arThCur:(y)=> `In ${y}`,
 
     // decennia
-    ysTitle:'What happened in the Snob 2000 in the past year?', ysRecords:'More than ever',
-    ysFemale:'songs with female vocals', ysGenre:(g)=> `songs in the genre ${g}`, ysLang:(l)=> `songs in ${l}`, ysLand:(l)=> `songs from ${l}`, ysDecade:(d)=> `songs from the ${d}s`, ysBefore:(m)=> `never more than ${m} before`,
-    ysGone:'No longer in the list:', ysGoneWin:(a,tt)=> `last winner <strong>${tt}</strong> by ${a}, because winners can't take part again`,
+    ysTitle:(y)=> `What happened in the Snob 2000 ${y? `of ${y}` : 'in the past year'}?`, ysRecords:(old)=> old? 'More than in earlier lists' : 'More than ever',
+    ysFemale:'songs with female vocals', ysGenre:(g)=> `songs in the genre ${g}`, ysLang:(l)=> `songs in ${l}`, ysLand:(l)=> `songs from ${/^(United|Netherlands)/.test(l)? 'the ' : ''}${l}`, ysDecade:(d)=> `songs from the ${d}s`, ysBefore:(m)=> `never more than ${m} before`,
+    ysGone:'No longer in the list:', ysGoneWin:(a,tt)=> `last winner <strong>${tt}</strong> by ${a}, because from 2019 on winners can't take part again`,
     ysGoneT:(n,a,tt)=> n===1? `<strong>${tt}</strong> by ${a}, which was in the Top 2000` : `${n} songs that were in the Top 2000, including <strong>${tt}</strong> by ${a}`, ysAnd:', and ',
     dhTitle:(y)=> `What happened per decade in ${y || 'the past year'}?`,
     ycPrev:'Previous year', ycNext:'Next year', dhMissing:(a,y0,b,y)=> `Note: the release year is unknown for ${a} songs from ${y0} and ${b} from ${y}. Those are not counted here.`,
@@ -638,8 +638,164 @@ function showToast(message){
 }
 
 /* ============ 1. OVERZICHT ============ */
-// The story of an edition, written by hand each year. Only shown while that edition is the newest one.
+// The story of an edition, written by hand. The card on the home page can browse through every year that has one.
 const YEAR_STORY = {
+  2013: {
+    nl: [
+      '<strong>De tweede lijst kreeg meteen een nieuwe winnaar.</strong> No One Knows van Queens Of The Stone Age ging van #6 naar #1. Jungleland van Bruce Springsteen, de allereerste winnaar, zakte naar #2. The Number Of The Beast van Iron Maiden kwam nieuw binnen op #4.',
+      '<strong>Een sterk jaar voor nieuwe muziek.</strong> 63 nummers kwamen uit 2013 zelf, en dat is nog altijd een record. Get Lucky van Daft Punk stond op #18, Reflektor van Arcade Fire op #70 en Royals van Lorde op #84.',
+      '<strong>Muse maakte de grootste sprong.</strong> New Born ging van #1884 naar #28, en de band van vijf naar twaalf nummers. Sugar Man van Rodriguez kwam binnen op #129, in het jaar dat de documentaire over hem een Oscar won.',
+    ],
+    en: [
+      '<strong>The second list had a new winner straight away.</strong> No One Knows by Queens Of The Stone Age went from #6 to #1. Jungleland by Bruce Springsteen, the very first winner, dropped to #2. The Number Of The Beast by Iron Maiden came in at #4.',
+      '<strong>A strong year for new music.</strong> 63 songs came from 2013 itself, which is still a record. Get Lucky by Daft Punk was at #18, Reflektor by Arcade Fire at #70 and Royals by Lorde at #84.',
+      '<strong>Muse made the biggest jump.</strong> New Born went from #1884 to #28, and the band from five songs to twelve. Sugar Man by Rodriguez came in at #129, in the year the documentary about him won an Oscar.',
+    ],
+  },
+  2014: {
+    nl: [
+      '<strong>De top ging op de schop.</strong> Vijf nummers uit de top 10 van 2013 verdwenen helemaal uit de lijst, ook de hele top 2: No One Knows en Jungleland. Ze waren verhuisd naar de Top 2000: alle vijf stonden daar in 2014 wel in, en het jaar ervoor nog niet. Rebellion (Lies) van Arcade Fire ging van #12 naar #1.',
+      '<strong>The War On Drugs meldde zich.</strong> De band kwam nieuw in de lijst met Red Eyes (#45) en Under The Pressure (#82). Het hoogste nieuwe nummer was Raining Blood van Slayer (#13). Iron Sky van Paolo Nutini volgde op #55.',
+      '<strong>Klassiekers schoten omhoog.</strong> This Charming Man van The Smiths ging van #1851 naar #25, Let There Be Rock van AC/DC van #1797 naar #11 en War Pigs van Black Sabbath van #1613 naar #48.',
+    ],
+    en: [
+      '<strong>The top was turned upside down.</strong> Five songs from the 2013 top 10 left the list altogether, including the whole top 2: No One Knows and Jungleland. They had moved to the Top 2000: all five were in it in 2014, and not the year before. Rebellion (Lies) by Arcade Fire went from #12 to #1.',
+      '<strong>The War On Drugs arrived.</strong> The band entered the list with Red Eyes (#45) and Under The Pressure (#82). The highest new song was Raining Blood by Slayer (#13). Iron Sky by Paolo Nutini followed at #55.',
+      '<strong>Classics shot up.</strong> This Charming Man by The Smiths went from #1851 to #25, Let There Be Rock by AC/DC from #1797 to #11 and War Pigs by Black Sabbath from #1613 to #48.',
+    ],
+  },
+  2015: {
+    nl: [
+      '<strong>Arcade Fire won opnieuw.</strong> Rebellion (Lies) was het eerste nummer dat twee keer op #1 stond. Neighborhood #1 (Tunnels), ook van Arcade Fire, steeg van #1791 naar #27. Radiohead kwam dichterbij: Exit Music (For A Film) ging van #3 naar #2.',
+      '<strong>Nooit veranderde de lijst zo sterk.</strong> Maar 1.222 nummers stonden er het jaar ervoor ook al in, het laagste aantal ooit. Het hoogste nieuwe nummer was An Ocean In Between The Waves van The War On Drugs (#11). Vijf jaar later zou het winnen.',
+      '<strong>Eagles Of Death Metal kreeg steun.</strong> In november was de aanslag in de Bataclan in Parijs, tijdens een concert van de band. Wannabe In L.A. ging van #1914 naar #155. De grootste stijger was Stockholm Syndrome van Muse, van #1834 naar #20.',
+    ],
+    en: [
+      '<strong>Arcade Fire won again.</strong> Rebellion (Lies) was the first song to reach #1 twice. Neighborhood #1 (Tunnels), also by Arcade Fire, climbed from #1791 to #27. Radiohead came closer: Exit Music (For A Film) went from #3 to #2.',
+      '<strong>The list never changed this much.</strong> Only 1,222 songs were also in the list the year before, the lowest number ever. The highest new song was An Ocean In Between The Waves by The War On Drugs (#11). Five years later it would win.',
+      '<strong>Support for Eagles Of Death Metal.</strong> In November, the Bataclan in Paris was attacked during a concert by the band. Wannabe In L.A. went from #1914 to #155. The biggest climber was Stockholm Syndrome by Muse, from #1834 to #20.',
+    ],
+  },
+  2016: {
+    nl: [
+      '<strong>Het jaar van het afscheid.</strong> David Bowie, Prince en Leonard Cohen overleden allemaal in 2016, en dat is te zien. Lazarus van Bowie kwam nieuw binnen op #3. Zo hoog kwam een nieuw nummer nooit eerder binnen, en ook daarna niet meer. Blackstar ging van #593 naar #7, en Bowie van zes naar twaalf nummers. You Want It Darker van Cohen volgde op #30. Van Prince steeg Mountains van #1642 naar #149 en Condition Of The Heart van #1167 naar #230.',
+      '<strong>Bovenaan wisselden twee nummers van plaats.</strong> Exit Music (For A Film) van Radiohead ging van #2 naar #1. Rebellion (Lies) van Arcade Fire, dat twee keer op rij had gewonnen, zakte naar #2. Door een gerichte stemactie van Heidevolk en hun achterban steeg Saksenland van #1817 naar #9.',
+      '<strong>Primeur op de radio.</strong> 2016 was het allereerste jaar dat de Snob 2000 volledig op een landelijk radiostation (KX Radio) werd uitgezonden. Vanaf 2017 is Pinguin Radio de vaste zender van de lijst.',
+    ],
+    en: [
+      '<strong>The year of goodbyes.</strong> David Bowie, Prince and Leonard Cohen all died in 2016, and it shows. Bowie\'s Lazarus came in at #3. No new song had ever entered that high, and none has since. Blackstar went from #593 to #7, and Bowie from six songs to twelve. Cohen\'s You Want It Darker followed at #30. By Prince, Mountains climbed from #1642 to #149 and Condition Of The Heart from #1167 to #230.',
+      '<strong>At the top, two songs swapped places.</strong> Exit Music (For A Film) by Radiohead went from #2 to #1. Rebellion (Lies) by Arcade Fire, which had won twice in a row, dropped to #2. Thanks to a voting campaign by Heidevolk and their fans, Saksenland climbed from #1817 to #9.',
+      '<strong>A radio first.</strong> 2016 was the very first year in which the whole Snob 2000 was broadcast on a national radio station (KX Radio). Since 2017, Pinguin Radio has been the list\'s regular station.',
+    ],
+  },
+  2017: {
+    nl: [
+      '<strong>Bovenaan bleef alles hetzelfde, daaronder niet.</strong> Radiohead won weer, voor Arcade Fire. The War On Drugs pakte twee plekken in de top 10: An Ocean In Between The Waves ging van #22 naar #3 en Thinking Of A Place kwam nieuw binnen op #6.',
+      '<strong>Bowie verhuisde naar de Top 2000.</strong> Lazarus, Blackstar en Wild Is The Wind stonden daar in en vielen dus af. Toch ging hij van twaalf naar achttien nummers, met Rock ‘n’ Roll Suicide als hoogste nieuwe (#121).',
+      '<strong>Saksenland stortte in.</strong> Een jaar na de verrassende plek in de top 10 zakte het nummer van Heidevolk van #9 naar #1536. Numb van Linkin Park keerde terug op #122, in het jaar dat zanger Chester Bennington overleed.',
+    ],
+    en: [
+      '<strong>Nothing changed at the very top, but plenty did below it.</strong> Radiohead won again, ahead of Arcade Fire. The War On Drugs took two places in the top 10: An Ocean In Between The Waves went from #22 to #3 and Thinking Of A Place came in at #6.',
+      '<strong>Bowie moved to the Top 2000.</strong> Lazarus, Blackstar and Wild Is The Wind were in that list, so they dropped out here. Even so, he went from twelve songs to eighteen, with Rock ‘n’ Roll Suicide as the highest new one (#121).',
+      '<strong>Saksenland collapsed.</strong> A year after its surprising place in the top 10, the Heidevolk song fell from #9 to #1536. Numb by Linkin Park returned at #122, in the year singer Chester Bennington died.',
+    ],
+  },
+  2018: {
+    nl: [
+      '<strong>Drie keer is genoeg.</strong> Radiohead won voor de derde keer op rij met Exit Music (For A Film), en Arcade Fire stond voor de derde keer op rij op #2 met Rebellion (Lies). Daarom kwam er een nieuwe regel: vanaf 2019 mogen winnaars niet meer meedoen. Zo wordt een eeuwige winnaar zoals in ‘de andere lijst’ voorkomen.',
+      '<strong>Veel meer vrouwen in de lijst.</strong> Het aantal nummers met vrouwelijke zang ging van 189 naar 270. Strange Machines van The Gathering, met zangeres Anneke van Giersbergen, sprong van #111 naar #7. Florence + The Machine ging van drie naar zeven nummers.',
+      '<strong>De langste adem had Sleep.</strong> Dopesmoker, een nummer van ruim een uur, was de grootste stijger: van #1972 naar #399. Het hoogste nieuwe nummer was Time To Give van White Lies (#26). En met 227 nummers stond er meer Nederlandse muziek in de lijst dan in alle jaren ervoor.',
+    ],
+    en: [
+      '<strong>Three times is enough.</strong> Radiohead won for the third time in a row with Exit Music (For A Film), and Arcade Fire was at #2 for the third time in a row with Rebellion (Lies). That led to a new rule: from 2019 on, winners can\'t take part again. That prevents an eternal winner like the one in ‘the other list’.',
+      '<strong>Many more women in the list.</strong> The number of songs with female vocals went from 189 to 270. Strange Machines by The Gathering, with singer Anneke van Giersbergen, jumped from #111 to #7. Florence + The Machine went from three songs to seven.',
+      '<strong>Sleep had the longest breath.</strong> Dopesmoker, a song of over an hour, was the biggest climber: from #1972 to #399. The highest new song was Time To Give by White Lies (#26). And with 227 songs, there was more Dutch music in the list than in any year before.',
+    ],
+  },
+  2019: {
+    nl: [
+      '<strong>Eindelijk een nieuwe nummer 1.</strong> Voor het eerst mochten oude winnaars niet meer meedoen, en dus verdwenen Exit Music (For A Film) en Rebellion (Lies). Porcupine Tree profiteerde: Arriving Somewhere But Not Here ging van #3 naar #1. In 2012 stond het nog op #1357.',
+      '<strong>Nieuw werk van grote namen.</strong> Deutschland van Rammstein kwam binnen op #23 en Fear Inoculum van Tool op #25. Nieuw was ook Fontaines D.C., met Boys In The Better Land op #49. Van die band zouden we nog veel horen.',
+      '<strong>Meer Talk Talk.</strong> Zanger Mark Hollis overleed in februari, en de band ging van twee naar zes nummers. After The Flood was de hoogste, op #440. De grootste stijger was Northern Sky van Nick Drake, van #1961 naar #183.',
+    ],
+    en: [
+      '<strong>A new number 1 at last.</strong> For the first time, past winners couldn’t take part, so Exit Music (For A Film) and Rebellion (Lies) were gone. Porcupine Tree benefited: Arriving Somewhere But Not Here went from #3 to #1. In 2012 it was still at #1357.',
+      '<strong>New work from big names.</strong> Deutschland by Rammstein came in at #23 and Fear Inoculum by Tool at #25. Fontaines D.C. were new too, with Boys In The Better Land at #49. We would hear a lot more from that band.',
+      '<strong>More Talk Talk.</strong> Singer Mark Hollis died in February, and the band went from two songs to six. After The Flood was the highest, at #440. The biggest climber was Northern Sky by Nick Drake, from #1961 to #183.',
+    ],
+  },
+  2020: {
+    nl: [
+      '<strong>The War On Drugs won.</strong> An Ocean In Between The Waves ging van #4 naar #1, vijf jaar na zijn debuut. dEUS en Nick Cave bleven net als in 2019 op #2 en #3 staan.',
+      '<strong>Kozen stemmers in het coronajaar voor wat ze kenden?</strong> Geen enkel nieuw nummer haalde de top 100, en dat was nog nooit gebeurd. Hero van Michael Kiwanuka kwam het hoogst, op #109. Palomine van Bettie Serveert keerde na vijf jaar terug, op #26.',
+      '<strong>Oude platen deden het goed.</strong> Beep Beep Love van het Nederlandse Gruppo Sportivo was de grootste stijger, van #1909 naar #166. Send Me A Postcard van Shocking Blue ging van #1797 naar #551. Eddie Van Halen overleed in oktober, en Eruption/You Really Got Me kwam nieuw binnen op #204.',
+    ],
+    en: [
+      '<strong>The War On Drugs won.</strong> An Ocean In Between The Waves went from #4 to #1, five years after its debut. dEUS and Nick Cave stayed at #2 and #3, just like in 2019.',
+      '<strong>Did voters choose what they knew in the year of Covid?</strong> Not a single new song made the top 100, which had never happened before. Hero by Michael Kiwanuka came closest, at #109. Palomine by Bettie Serveert returned after five years, at #26.',
+      '<strong>Old records did well.</strong> Beep Beep Love by the Dutch band Gruppo Sportivo was the biggest climber, from #1909 to #166. Send Me A Postcard by Shocking Blue went from #1797 to #551. Eddie Van Halen died in October, and Eruption/You Really Got Me came in at #204.',
+    ],
+  },
+  2021: {
+    nl: [
+      '<strong>De eerste Belgische winnaar.</strong> Instant Street van dEUS was twee jaar op rij tweede en pakte nu de eerste plaats. Het is nog altijd het enige Belgische nummer dat de lijst won. Anesthetize van Porcupine Tree kwam eraan, van #15 naar #3.',
+      '<strong>Eefje de Visser brak door.</strong> Bitterzoet ging van #200 naar #44 en De Parade kwam nieuw binnen op #239. Johan was terug met Day Is Done (#52) en Oceans (#62), die allebei sinds 2014 niet meer in de lijst stonden.',
+      '<strong>Oude bekenden, nieuwe nummers.</strong> I Don’t Live Here Anymore van The War On Drugs was het hoogste nieuwe nummer (#56). Ook ABBA was terug: Don’t Shut Me Down kwam binnen op #441. The Rolling Stones gingen van zes naar negen nummers, in het jaar dat drummer Charlie Watts overleed.',
+    ],
+    en: [
+      '<strong>The first Belgian winner.</strong> Instant Street by dEUS came second two years in a row and now took first place. It is still the only Belgian song to have won the list. Anesthetize by Porcupine Tree was on its way, from #15 to #3.',
+      '<strong>Eefje de Visser broke through.</strong> Bitterzoet went from #200 to #44 and De Parade came in at #239. Johan were back with Day Is Done (#52) and Oceans (#62), which had both been missing from the list since 2014.',
+      '<strong>Familiar names, new songs.</strong> I Don’t Live Here Anymore by The War On Drugs was the highest new song (#56). ABBA were back too: Don’t Shut Me Down came in at #441. The Rolling Stones went from six songs to nine, in the year drummer Charlie Watts died.',
+    ],
+  },
+  2022: {
+    nl: [
+      '<strong>Porcupine Tree won voor de tweede keer.</strong> Anesthetize, dat ruim zeventien minuten duurt, ging van #3 naar #1. In 2013 stond het nog op #1409. Geen andere band won met twee verschillende nummers.',
+      '<strong>Kate Bush was overal.</strong> Running Up That Hill werd dat jaar opnieuw een hit door de serie Stranger Things. In deze lijst ging ze van vier naar negen nummers, met Army Dreamers als hoogste nieuwe (#110).',
+      '<strong>Afscheid van De Dijk.</strong> De band stopte in 2022. Lovesong 100,001 steeg van #1734 naar #446 en een live-versie van Laat Het Vanavond Gebeuren kwam binnen op #190. In totaal stonden er 256 Nederlandse nummers in de lijst, nog altijd het hoogste aantal.',
+    ],
+    en: [
+      '<strong>Porcupine Tree won for the second time.</strong> Anesthetize, which lasts more than seventeen minutes, went from #3 to #1. In 2013 it was still at #1409. No other band has won with two different songs.',
+      '<strong>Kate Bush was everywhere.</strong> Running Up That Hill became a hit again that year thanks to the series Stranger Things. In this list she went from four songs to nine, with Army Dreamers as the highest new one (#110).',
+      '<strong>Goodbye to De Dijk.</strong> The Dutch band split up in 2022. Lovesong 100,001 climbed from #1734 to #446 and a live version of Laat Het Vanavond Gebeuren came in at #190. In total there were 256 Dutch songs in the list, still the highest number.',
+    ],
+  },
+  2023: {
+    nl: [
+      '<strong>Een eerbetoon aan Sinéad O’Connor.</strong> Ze overleed in juli, en Mandinka maakte de grootste sprong van het jaar: van #1859 naar #40. Ook The Pogues stegen, in het jaar dat zanger Shane MacGowan overleed: Rainy Night In Soho ging van #1946 naar #549. In totaal ging Ierland van 37 naar 46 nummers.',
+      '<strong>Nick Cave won eindelijk.</strong> Jubilee Street stond al sinds 2018 in de top 5 en was twee jaar op rij tweede. Nu was het raak. Taillights Fade van Buffalo Tom steeg van #7 naar #2 en Winning van The Sound van #8 naar #3.',
+      '<strong>Het hoogste nieuwe nummer kwam uit België.</strong> Broken van The Haunted Youth kwam binnen op #38. The Beatles hadden tientallen jaren na hun einde weer een nieuwe single: Now And Then (#295). De hardste val was voor Ambient Ambulance van The Reuters, van #48 naar #1905.',
+    ],
+    en: [
+      '<strong>A tribute to Sinéad O’Connor.</strong> She died in July, and Mandinka made the biggest jump of the year: from #1859 to #40. The Pogues climbed too, in the year their singer Shane MacGowan died: Rainy Night In Soho went from #1946 to #549. In total, Ireland went from 37 songs to 46.',
+      '<strong>Nick Cave finally won.</strong> Jubilee Street had been in the top 5 since 2018 and came second two years in a row. This time it won. Taillights Fade by Buffalo Tom climbed from #7 to #2, and Winning by The Sound from #8 to #3.',
+      '<strong>The highest new song came from Belgium.</strong> Broken by The Haunted Youth came in at #38. The Beatles had a new single, Now And Then (#295), decades after they split up. The hardest fall was for Ambient Ambulance by The Reuters, from #48 to #1905.',
+    ],
+  },
+  2024: {
+    nl: [
+      '<strong>Winning van The Sound maakt zijn naam waar.</strong> Het klom jarenlang gestaag en ging nu van #3 naar #1. In 2012 stond het nog op #240.',
+      '<strong>Fontaines D.C. rukte op.</strong> Boys In The Better Land ging van #13 naar #2 en In The Modern World kwam nieuw binnen op #7. In totaal ging de band van acht naar twaalf nummers. Starburster begon op #186, maar dat zou niet lang duren.',
+      '<strong>Ruimte voor nieuw werk en voor vrouwen.</strong> Vijftig nummers kwamen uit 2024 zelf, het hoogste aantal sinds 2018. Nothing Matters van The Last Dinner Party kwam binnen op #80. Het aantal nummers met vrouwelijke zang ging van 250 naar 294.',
+    ],
+    en: [
+      '<strong>Winning by The Sound lives up to its name.</strong> It had been climbing steadily for years and now went from #3 to #1. In 2012 it was still at #240.',
+      '<strong>Fontaines D.C. moved up.</strong> Boys In The Better Land went from #13 to #2 and In The Modern World came in at #7. In total, the band went from eight songs to twelve. Starburster started at #186, but that wouldn’t last long.',
+      '<strong>Room for new work and for women.</strong> Fifty songs came from 2024 itself, the highest number since 2018. Nothing Matters by The Last Dinner Party came in at #80. The number of songs with female vocals went from 250 to 294.',
+    ],
+  },
+  2025: {
+    nl: [
+      '<strong>De eerste Nederlandse winnaar.</strong> Palomine van Bettie Serveert ging van #3 naar #1, ruim dertig jaar nadat het nummer uitkwam. Taillights Fade van Buffalo Tom werd tweede en Pictures Of You van The Cure steeg van #13 naar #3.',
+      '<strong>Starburster kwam eraan.</strong> Het nummer van Fontaines D.C. sprong van #186 naar #4. Ook A Solitary Reign van het Belgische Amenra klom hard, van #82 naar #6. Het hoogste nieuwe nummer was Berghain van Rosalía (#35).',
+      '<strong>Afscheid van D’Angelo en Ozzy Osbourne.</strong> D’Angelo overleed in oktober, en Untitled (How Does It Feel) werd de grootste stijger: van #1936 naar #233. Ozzy Osbourne overleed in juli. Crazy Train keerde terug op #273 en War Pigs van Black Sabbath ging van #49 naar #24.',
+    ],
+    en: [
+      '<strong>The first Dutch winner.</strong> Palomine by Bettie Serveert went from #3 to #1, more than thirty years after the song came out. Taillights Fade by Buffalo Tom came second and Pictures Of You by The Cure climbed from #13 to #3.',
+      '<strong>Starburster was on its way.</strong> The Fontaines D.C. song jumped from #186 to #4. A Solitary Reign by the Belgian band Amenra climbed fast too, from #82 to #6. The highest new song was Berghain by Rosalía (#35).',
+      '<strong>Goodbye to D’Angelo and Ozzy Osbourne.</strong> D’Angelo died in October, and Untitled (How Does It Feel) became the biggest climber: from #1936 to #233. Ozzy Osbourne died in July. Crazy Train returned at #273 and War Pigs by Black Sabbath went from #49 to #24.',
+    ],
+  },
   2026: {
     nl: [
       '<strong>Het werd het jaar van Fontaines D.C.</strong> Starburster kwam in 2024 binnen op #186, klom naar #4 en is nu de nieuwe nummer 1. Boys In The Better Land staat op #2. Niet eerder stond één artiest op de eerste twee plaatsen. Met I Love You op #7 heeft de band er drie in de top 10.',
@@ -654,14 +810,13 @@ const YEAR_STORY = {
   },
 };
 // Home page card: the written story, plus records and drop-outs taken from the data.
-function yearStoryCard(){
-  const story = YEAR_STORY[CUR_YEAR]?.[LANG];
-  if(!story) return '';
-  const y = CUR_YEAR, y0 = YEARS[YEARS.length-2];
+const STORY_YEARS = YEARS.filter(y=> YEAR_STORY[y] && yearBefore(y));
+function yearStoryCard(y){
+  const story = YEAR_STORY[y][LANG], y0 = yearBefore(y);
   const uniq = (f)=> [...new Set(SONGS.map(f))].filter(Boolean);
   // largest group that has more songs than in any earlier edition
-  const record = (keys, f)=> yearStats(keys, f).filter(x=> x.n>x.max && x.n>=10).sort((a,b)=> b.n-a.n)[0];
-  const tile = (tab, x, label)=> x? kpiTile(tab, `<div class="num">${fmtNum(x.n)}</div><div class="label">${esc(label(x.g))}</div><div class="sub">${t('ysBefore', fmtNum(x.max))}</div>`) : '';
+  const record = (keys, f)=> yearStats(keys, f, 500, y).filter(x=> hasRecords(y) && x.n>x.max && x.n>=10).sort((a,b)=> b.n-a.n)[0];
+  const tile = (tab, x, label)=> x? kpiTile(tab, `<div class="num">${fmtNum(x.n)}</div><div class="label">${esc(label(x.g))}</div><div class="sub">${t('ysBefore', fmtNum(x.max))}</div>`, y) : '';
   let records = '';
   if(typeof SNOB_GENRES!=='undefined') records += tile('genres', record(Object.keys(GENRE_NAMES), s=> artistGenre(s.a)), g=> t('ysGenre', genreName(g)));
   if(hasMeta()){
@@ -674,12 +829,12 @@ function yearStoryCard(){
   const out = SONGS.filter(s=> posIn(s,y0)!==null && posIn(s,y)===null).sort((a,b)=> posIn(a,y0)-posIn(b,y0));
   const toTop2000 = out.filter(s=> codeIn(s,y)==='T');
   const gone = [];
-  if(out[0] && posIn(out[0],y0)===1) gone.push(t('ysGoneWin', esc(out[0].a), esc(out[0].t)));
+  if(y>=2019 && out[0] && posIn(out[0],y0)===1) gone.push(t('ysGoneWin', esc(out[0].a), esc(out[0].t)));
   if(toTop2000.length) gone.push(t('ysGoneT', toTop2000.length, esc(toTop2000[0].a), esc(toTop2000[0].t)));
   return `<div class="card has-icon year-card year-story">${YEAR_ICON}
-      <h3>${t('ysTitle')} <span class="tag">${t('fhTag', y0, y)}</span></h3>
+      ${yearHead(t('ysTitle', oldYear(y)), y, STORY_YEARS)}
       <div class="year-story-text">${story.map(x=> `<p>${x}</p>`).join('')}</div>
-      ${records? `<div class="fh-label mono">${t('ysRecords')}</div><div class="kpi-grid">${records}</div>` : ''}
+      ${records? `<div class="fh-label mono">${t('ysRecords', oldYear(y))}</div><div class="kpi-grid">${records}</div>` : ''}
       ${gone.length? `<p class="year-story-gone">${t('ysGone')} ${gone.join(t('ysAnd'))}.</p>` : ''}
     </div>`;
 }
@@ -753,7 +908,7 @@ function renderOverzicht(){
       ${topReleaseYear ? kpiTile('decennia', `<div class="num">${topReleaseYear.year}</div><div class="label">${t('kpiTopRelease')}</div><div class="sub">${t('nSongs', fmtNum(topReleaseYear.count))}</div>`) : ''}
     </div>
 
-    ${yearStoryCard()}
+    ${STORY_YEARS.length? yearCard('overzicht', yearStoryCard, STORY_YEARS) : ''}
 
     <div class="card has-icon"><img class="card-icon" src="assets/icon-verloop.png" alt="">
       <h3>${t('turnoverTitle')} <span class="tag">${t('turnoverTag')}</span></h3>
@@ -1615,9 +1770,9 @@ const ROCK_FAMILY = new Set(['indie','classic','postpunk','prog','grunge','metal
 const ROCK_COLOR = '#c80000';
 // Rock share (%) of the songs with a known genre, per edition — used by the Genres tab and the Overview tile.
 // Overview tile that opens another tab when clicked.
-function kpiTile(tab, inner){
+function kpiTile(tab, inner, year){
   const name = t(TABS.find(x=> x.id===tab).key);
-  return `<button type="button" class="kpi kpi-link" data-goto="${tab}" title="${esc(t('kpiGoto', name))}" aria-label="${esc(t('kpiGoto', name))}">${inner}</button>`;
+  return `<button type="button" class="kpi kpi-link" data-goto="${tab}" ${year? `data-goto-year="${year}"` : ''} title="${esc(t('kpiGoto', name))}" aria-label="${esc(t('kpiGoto', name))}">${inner}</button>`;
 }
 function rockTile(){
   if(typeof SNOB_GENRES==='undefined') return '';
@@ -1636,7 +1791,11 @@ function metaTiles(){
     <div class="label">${t(key, CUR_YEAR)}</div><div class="sub">${t('kpiRockSub', Math.round(arr[0]), YEARS[0])}</div>`);
   return tile('zang', female, 'kpiFemale') + tile('herkomst', notUsUk, 'kpiNotUsUk');
 }
-document.addEventListener('click', (e)=>{ const b = e.target.closest('[data-goto]'); if(b) activate(b.dataset.goto); });
+document.addEventListener('click', (e)=>{ const b = e.target.closest('[data-goto]'); if(!b) return;
+  const id = b.dataset.goto, year = Number(b.dataset.gotoYear), card = yearCards[id];
+  if(year && card){ card.year = year; document.querySelector(`[data-year-card="${id}"]`).innerHTML = card.draw(year); }
+  else if(year) yearCards[id] = { year };
+  activate(id); });
 function rockShareByYear(){
   return YEARS.map(y=>{
     let rock = 0, known = 0;
@@ -1962,23 +2121,23 @@ function hlName(name, color){ return `${color? `<i class="fh-dot" style="backgro
 function hlRow(name, color, sub, note){ return `<div class="fh-song"><strong>${hlName(name, color)}</strong><small class="mono">${sub}</small></div>${note? `<p>${note}</p>` : ''}`; }
 function hlSongLine(label, s, pos){ return s? `${esc(label)} ${esc(s.a)} – ${esc(s.t)} (${pos})` : ''; }
 // Year switcher: every card redraws on its own and remembers its year while the page is open.
-const yearCards = {}; // card id -> { year, draw(year) }
+const yearCards = {}; // card id (= its tab) -> { year, draw(year), years it can show }
 const oldYear = (y)=> y===CUR_YEAR? undefined : y;
 const hasRecords = (y)=> YEARS.indexOf(y)>=3; // a "record" needs at least three earlier lists
-function yearCard(id, draw){
-  const year = yearCards[id]?.year ?? CUR_YEAR;
-  yearCards[id] = { year, draw };
+function yearCard(id, draw, years=YEARS.slice(1)){
+  const year = yearCards[id]?.year ?? years.at(-1);
+  yearCards[id] = { year, draw, years };
   return `<div data-year-card="${id}">${draw(year)}</div>`;
 }
-function yearHead(title, y){
-  const btn = (step, sign, label)=>{ const to = YEARS[YEARS.indexOf(y)+step];
-    return `<button type="button" class="yc-btn" data-yc-step="${step}" aria-label="${t(label)}" title="${t(label)}" ${to && yearBefore(to)? '' : 'disabled'}>${sign}</button>`; };
+function yearHead(title, y, years=YEARS.slice(1)){
+  const btn = (step, sign, label)=>{ const to = years[years.indexOf(y)+step];
+    return `<button type="button" class="yc-btn" data-yc-step="${step}" aria-label="${t(label)}" title="${t(label)}" ${to? '' : 'disabled'}>${sign}</button>`; };
   return `<h3 class="yc-head"><span>${title}</span><span class="yc-nav">${btn(-1,'‹','ycPrev')}<span class="tag" aria-live="polite">${t('fhTag', yearBefore(y), y)}</span>${btn(1,'›','ycNext')}</span></h3>`;
 }
 document.addEventListener('click', (e)=>{
   const b = e.target.closest('[data-yc-step]'); if(!b) return;
   const box = b.closest('[data-year-card]'), card = yearCards[box.dataset.yearCard];
-  card.year = YEARS[YEARS.indexOf(card.year) + Number(b.dataset.ycStep)];
+  card.year = card.years[card.years.indexOf(card.year) + Number(b.dataset.ycStep)];
   box.innerHTML = card.draw(card.year);
   const same = box.querySelector(`[data-yc-step="${b.dataset.ycStep}"]`);
   (same.disabled? box.querySelector('.yc-btn:not(:disabled)') : same)?.focus({ preventScroll:true });
