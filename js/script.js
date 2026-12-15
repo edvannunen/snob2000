@@ -79,7 +79,7 @@ const STRINGS = {
     zgKpiChangeSub:(a,b)=> `van ${a}% naar ${b}% van de nummers`,
     zgKpiTop:(y)=> `vrouwelijke zang in de top 100 van ${y}`,
     zgWhole:(y)=> `De hele lijst in ${y}`,
-    fhTitle:'De meest in het oog springende veranderingen met de vrouwelijke zang', fhTag:(a,b)=> `${b} t.o.v. ${a}`,
+    fhTitle:(y)=> `Wat gebeurde er ${y? `in ${y}` : 'het afgelopen jaar'} met de zangeressen?`, fhTag:(a,b)=> `${b} t.o.v. ${a}`,
     fhIntro:(n,d,y0,rec,old)=> `<strong>${n}</strong> nummers met vrouwelijke zang, ${d===0? `evenveel als in ${y0}` : `${Math.abs(d)} ${d>0?'meer':'minder'} dan in ${y0}`}${rec? ` en het hoogste aantal ${old? 'tot dan toe' : 'ooit'}` : ''}. Nummers met gemengde zang tellen hier niet mee.`,
     fhTop100:'Grootste sprong naar de top 100', fhUp:'Grootste stijger', fhDown:'Grootste daler', fhNew:'Hoogste nieuwe nummers', fhBack:'Hoogste terugkeer',
     fhT2k:(y)=> `Eruit: stonden in de Top 2000 van ${y}`, fhMost:'Meeste nummers', fhPlaces:(n)=> `${n} ${n===1?'plaats':'plaatsen'}`, fhNewTag:'nieuw', fhLast:(y,p)=> `laatst in ${y} op #${p}`,
@@ -292,7 +292,7 @@ const STRINGS = {
     zgKpiChangeSub:(a,b)=> `from ${a}% to ${b}% of the songs`,
     zgKpiTop:(y)=> `female vocals in the ${y} top 100`,
     zgWhole:(y)=> `The whole list in ${y}`,
-    fhTitle:'The most striking changes in female vocals', fhTag:(a,b)=> `${b} vs ${a}`,
+    fhTitle:(y)=> `What happened with the female singers in ${y || 'the past year'}?`, fhTag:(a,b)=> `${b} vs ${a}`,
     fhIntro:(n,d,y0,rec,old)=> `<strong>${n}</strong> songs with female vocals, ${d===0? `the same as in ${y0}` : `${Math.abs(d)} ${d>0?'more':'fewer'} than in ${y0}`}${rec? ` and the highest number ${old? 'up to then' : 'ever'}` : ''}. Songs with mixed vocals are not included here.`,
     fhTop100:'Biggest jump into the top 100', fhUp:'Biggest climber', fhDown:'Biggest faller', fhNew:'Highest new songs', fhBack:'Highest return',
     fhT2k:(y)=> `Out: they were in the ${y} Top 2000`, fhMost:'Most songs', fhPlaces:(n)=> `${n} ${n===1?'place':'places'}`, fhNewTag:'new', fhLast:(y,p)=> `last in ${y} at #${p}`,
@@ -2024,7 +2024,7 @@ function femaleHighlightsCard(y){
   const exTop = leaders(nPrev).filter(a=> !top.includes(a));
 
   return `<div class="card has-icon year-card">${YEAR_ICON}
-      ${yearHead(t('fhTitle'), y)}
+      ${yearHead(t('fhTitle', oldYear(y)), y)}
       <p class="fh-intro">${t('fhIntro', now.length, now.length-prev.length, y0, hasRecords(y) && YEARS.filter(yr=> yr<y).every(yr=> inYear(yr).length<now.length), oldYear(y))}</p>
       <div class="fh-grid">
         ${tile(t('fhTop100'), up.filter(s=> posIn(s,y0)>100 && posIn(s,y)<=100).slice(0,2).map(s=> song(s, moved(s))).join(''))}
