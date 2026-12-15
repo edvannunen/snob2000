@@ -62,6 +62,11 @@ const STRINGS = {
     gnUnknown:'Onbekend',
     gnUnknownNote:(n,y)=> `${n} nummers in ${y} hebben geen genre: de artiest is niet gevonden in MusicBrainz of heeft geen genre-tags. Die tellen niet mee in de percentages.`,
     gnNoData:'Er zijn nog geen genregegevens beschikbaar.',
+    ghTitle:'Wat gebeurde er het afgelopen jaar per genre?',
+    ghIntro:(a,b,y0,y)=> `Het aandeel rock ging van <strong>${a}%</strong> in ${y0} naar <strong>${b}%</strong> in ${y}. Dit viel verder op.`,
+    ghWin:'Grootste winnaar', ghLose:'Grootste verliezer', ghRecord:'Meer nummers dan ooit', ghTopUp:'Meer in de top 500', ghTopDown:'Minder in de top 500', ghClimb:'Vooral omhoog', ghNew:'Hoogste nieuwe nummer per genre',
+    ghSongs:(a,b)=> `${a} → ${b} nummers`, ghFlow:(n,b,o)=> `${n} nieuw, ${b} terug en ${o} eruit.`, ghRecordSub:(n,m)=> `${n} nummers, eerder hooguit ${m}`,
+    ghClimbSub:(p)=> `${p}% van de blijvers steeg`, ghClimbSong:'Grootste stijger:', ghLeft:'Hoogste die verdween:',
 
     // wie zingt
     zgKicker:'Wie zingt', zgTitle:'Wie zingt er?',
@@ -259,6 +264,11 @@ const STRINGS = {
     gnUnknown:'Unknown',
     gnUnknownNote:(n,y)=> `${n} songs in ${y} have no genre: the artist wasn't found in MusicBrainz or has no genre tags. They are left out of the percentages.`,
     gnNoData:'No genre data available yet.',
+    ghTitle:'What happened per genre in the past year?',
+    ghIntro:(a,b,y0,y)=> `The share of rock went from <strong>${a}%</strong> in ${y0} to <strong>${b}%</strong> in ${y}. This also stood out.`,
+    ghWin:'Biggest winner', ghLose:'Biggest loser', ghRecord:'More songs than ever', ghTopUp:'More in the top 500', ghTopDown:'Fewer in the top 500', ghClimb:'Mostly up', ghNew:'Highest new song per genre',
+    ghSongs:(a,b)=> `${a} → ${b} songs`, ghFlow:(n,b,o)=> `${n} new, ${b} returned and ${o} left.`, ghRecordSub:(n,m)=> `${n} songs, never more than ${m} before`,
+    ghClimbSub:(p)=> `${p}% of the songs that stayed went up`, ghClimbSong:'Biggest climber:', ghLeft:'Highest that left:',
 
     // vocals
     zgKicker:'Vocals', zgTitle:'Who is singing?',
@@ -1571,6 +1581,45 @@ const ROCK_HORNS_SVG = `<svg class="head-icon" viewBox="0 0 64 64" role="img" ar
   <rect x="32" y="25" width="8.5" height="12" rx="4.25"/>
   <rect x="9" y="35" width="28" height="10" rx="5" transform="rotate(-12 23 40)"/>
   <rect x="21" y="52" width="22" height="10" rx="3"/></g></svg>`;
+// "What happened per genre" card: this edition compared with the one before.
+function genreHighlightsCard(keys, counts, color, rockShare){
+  const y = CUR_YEAR, y0 = YEARS[YEARS.length-2], last = YEARS.length-1;
+  if(!y0) return '';
+  const G = keys.map(g=>{
+    const songs = SONGS.filter(s=> artistGenre(s.a)===g);
+    const now = songs.filter(s=> posIn(s,y)!==null).sort((a,b)=> posIn(a,y)-posIn(b,y));
+    const prev = songs.filter(s=> posIn(s,y0)!==null).sort((a,b)=> posIn(a,y0)-posIn(b,y0));
+    const stay = now.filter(s=> posIn(s,y0)!==null), came = now.filter(s=> posIn(s,y0)===null);
+    const fresh = came.filter(s=> !YEARS.some(yr=> yr<y && posIn(s,yr)!==null));
+    const left = prev.filter(s=> posIn(s,y)===null);
+    const jump = (s)=> posIn(s,y0)-posIn(s,y);
+    return { g, n:counts[g][last], n0:counts[g][last-1], max:Math.max(...counts[g].slice(0,last)), fresh, back:came.length-fresh.length, left, stay,
+      top:now.filter(s=> posIn(s,y)<=500).length, top0:prev.filter(s=> posIn(s,y0)<=500).length,
+      upShare: stay.length? stay.filter(s=> jump(s)>0).length/stay.length*100 : 0, best:[...stay].sort((a,b)=> jump(b)-jump(a))[0] };
+  });
+  const name = (x)=> `<i class="fh-dot" style="background:${color[x.g]}"></i>${esc(genreName(x.g))}`;
+  const row = (x, sub, note)=> `<div class="fh-song"><strong>${name(x)}</strong><small class="mono">${sub}</small></div>${note? `<p>${note}</p>` : ''}`;
+  const by = (f)=> [...G].sort((a,b)=> f(b)-f(a));
+  const gain = (x)=> x.n-x.n0, gainTop = (x)=> x.top-x.top0;
+  const flow = (x)=> esc(t('ghFlow', x.fresh.length, x.back, x.left.length));
+  const win = by(gain)[0], lose = by(gain).at(-1);
+  // small genres swing too easily: only those with at least 50 songs in both lists
+  const climb = by(x=> x.upShare).find(x=> x.stay.length>=50);
+  const songLine = (label, s, pos)=> s? `${esc(label)} ${esc(s.a)} – ${esc(s.t)} (${pos})` : '';
+  return `<div class="card">
+      <h3>${t('ghTitle')} <span class="tag">${t('fhTag', y0, y)}</span></h3>
+      <p class="fh-intro">${t('ghIntro', fmtPct(rockShare[last-1]), fmtPct(rockShare[last]), y0, y)}</p>
+      <div class="fh-grid">
+        ${hlTile(t('ghWin'), gain(win)>0? row(win, `${t('ghSongs', win.n0, win.n)} ${hlMove(1, gain(win))}`, flow(win)) : '')}
+        ${hlTile(t('ghLose'), gain(lose)<0? row(lose, `${t('ghSongs', lose.n0, lose.n)} ${hlMove(-1, -gain(lose))}`, `${flow(lose)}<br>${songLine(t('ghLeft'), lose.left[0], lose.left[0]? t('fhWas', posIn(lose.left[0],y0), y0) : '')}`) : '')}
+        ${hlTile(t('ghRecord'), by(x=> x.n).filter(x=> x.n>x.max).slice(0,2).map(x=> row(x, t('ghRecordSub', x.n, x.max))).join(''))}
+        ${hlTile(t('ghTopUp'), by(gainTop).filter(x=> gainTop(x)>0).slice(0,2).map(x=> row(x, `${t('ghSongs', x.top0, x.top)} ${hlMove(1, gainTop(x))}`)).join(''))}
+        ${hlTile(t('ghTopDown'), by(gainTop).reverse().filter(x=> gainTop(x)<0).slice(0,2).map(x=> row(x, `${t('ghSongs', x.top0, x.top)} ${hlMove(-1, -gainTop(x))}`)).join(''))}
+        ${hlTile(t('ghClimb'), climb && climb.upShare>50? row(climb, t('ghClimbSub', fmtPct(climb.upShare,0)), songLine(t('ghClimbSong'), climb.best, `#${posIn(climb.best,y0)} → #${posIn(climb.best,y)}`)) : '')}
+        ${hlTile(t('ghNew'), `<div class="fh-row">${G.filter(x=> x.fresh.length).sort((a,b)=> posIn(a.fresh[0],y)-posIn(b.fresh[0],y)).slice(0,4).map(x=> hlSong(x.fresh[0], `#${posIn(x.fresh[0],y)} · <i class="fh-dot" style="background:${color[x.g]}"></i>${esc(genreName(x.g))}`)).join('')}</div>`, true)}
+      </div>
+    </div>`;
+}
 function renderGenres(){
   const panel = document.getElementById('panel-genres');
   if(typeof SNOB_GENRES==='undefined'){ panel.innerHTML = `<div class="card empty-hint">${t('gnNoData')}</div>`; return; }
@@ -1615,6 +1664,7 @@ function renderGenres(){
       <div class="kpi"><div class="num">${sign(delta(riser))}<small> ${t('gnPp')}</small></div><div class="label">${esc(genreName(riser))}</div><div class="sub">${t('gnKpiRiser', YEARS[0])}</div></div>
       <div class="kpi"><div class="num">${sign(delta(faller))}<small> ${t('gnPp')}</small></div><div class="label">${esc(genreName(faller))}</div><div class="sub">${t('gnKpiFaller', YEARS[0])}</div></div>
     </div>
+    ${genreHighlightsCard(keys, counts, color, rockShare)}
     ${rockCard}
     <div class="card">
       <h3>${t('gnChartTitle')} <span class="tag">${YEARS[0]}–${CUR_YEAR}</span></h3>
@@ -1806,6 +1856,10 @@ const VOICES = {
 };
 const voiceName = (v)=> VOICES[v][LANG];
 let zangFilter = 'f';
+// Building blocks of the "what changed since last year" cards (Man/Vrouw and Genres).
+function hlSong(s, sub){ return `<div class="fh-song"><strong>${esc(s.a)}</strong><span>${esc(s.t)}</span><small class="mono">${sub}</small></div>`; }
+function hlTile(label, body, wide){ return body? `<div class="fh-tile${wide?' fh-wide':''}"><div class="fh-label mono">${label}</div>${body}</div>` : ''; }
+function hlMove(d, text){ return `<span class="${d>0?'move-up':'move-down'}">${d>0?'▲':'▼'} ${text}</span>`; }
 // "Most striking changes" card: songs with a female voice, this edition compared with the one before.
 function femaleHighlightsCard(){
   const y = CUR_YEAR, y0 = YEARS[YEARS.length-2];
@@ -1824,9 +1878,8 @@ function femaleHighlightsCard(){
   const nNow = perArtist(now), nPrev = perArtist(prev);
   const leaders = (m)=>{ const max = Math.max(...m.values()); return [...m.keys()].filter(a=> m.get(a)===max); };
 
-  const song = (s, sub)=> `<div class="fh-song"><strong>${esc(s.a)}</strong><span>${esc(s.t)}</span><small class="mono">${sub}</small></div>`;
-  const moved = (s)=>{ const d = diff(s); return `#${posIn(s,y0)} → #${posIn(s,y)} <span class="${d>0?'move-up':'move-down'}">${d>0?'▲':'▼'} ${t('fhPlaces', Math.abs(d))}</span>`; };
-  const tile = (label, body, wide)=> body? `<div class="fh-tile${wide?' fh-wide':''}"><div class="fh-label mono">${label}</div>${body}</div>` : '';
+  const song = hlSong, tile = hlTile;
+  const moved = (s)=> `#${posIn(s,y0)} → #${posIn(s,y)} ${hlMove(diff(s), t('fhPlaces', Math.abs(diff(s))))}`;
   const up = both.filter(s=> diff(s)>0), down = both.filter(s=> diff(s)<0);
   const top = leaders(nNow), topN = nNow.get(top[0]);
   const exTop = leaders(nPrev).filter(a=> !top.includes(a));

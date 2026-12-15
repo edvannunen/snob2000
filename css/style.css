@@ -130,6 +130,7 @@
   .fh-song span:not([class]){ color:#5a564e; }
   .fh-song small{ font-size:12px; color:#6b665b; margin-top:2px; }
   .fh-tile p{ margin:8px 0 0; font-size:12.5px; color:#6b665b; line-height:1.45; }
+  .fh-dot{ display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:6px; }
   .fh-row{ display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
   .fh-row .fh-song + .fh-song{ margin-top:0; }
   @media(max-width:900px){ .fh-grid{ grid-template-columns:repeat(2,1fr); } }
