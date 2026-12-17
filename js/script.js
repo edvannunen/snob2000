@@ -1607,7 +1607,7 @@ function drawDecades(){
     counts = decades.map(d=> buckets.get(d));
   }
 
-  document.getElementById('unknownNote').textContent = t('dcUnknown', unknown, (unknown/pool.length*100).toFixed(0), pool.length);
+  document.getElementById('unknownNote').textContent = unknown? t('dcUnknown', unknown, (unknown/pool.length*100).toFixed(0), pool.length) : '';
 
   const breadcrumb = document.getElementById('decadeBreadcrumb');
   if(drillable && decadeDrill!==null){
