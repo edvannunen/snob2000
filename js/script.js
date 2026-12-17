@@ -47,7 +47,7 @@ const STRINGS = {
     // genres
     gnKicker:'Genres door de jaren',
     gnTitle:'Genreverdeling',
-    gnIntro:'De Snob 2000 wordt gedomineerd door rock. Hieronder zie je hoe dat rock-genre is opgebouwd, en welke genres er daarnaast nog in de lijst staan. Wijs een genre aan in de grafiek of de tabel om het uit te lichten; klik in de tabel voor de hoogst genoteerde nummers.',
+    gnIntro:'De Snob 2000 wordt gedomineerd door rock. Blader door de ‘Wat gebeurde er’ om te zien hoe dat in de afgelopen jaren was. Daaronder zie je hoe dat rock-genre is opgebouwd, en welke genres er daarnaast nog in de lijst staan. Klik in de genretabel onderaan om te zien wat de hoogst genoteerde nummers per genre zijn.',
     gnPp:'%-punt',
     gnKpiLargest:(y)=> `grootste genre in ${y}`,
     gnKpiRiser:(y)=> `grootste stijger in aandeel sinds ${y}`,
@@ -73,14 +73,14 @@ const STRINGS = {
 
     // wie zingt
     zgKicker:'Wie zingt', zgTitle:'Wie zingt er?',
-    zgIntro:'Hoe vaak hoor je een vrouw zingen in de Snob 2000? Hieronder zie je hoeveel nummers door mannen, door vrouwen of door beiden samen gezongen worden, hoe dat verschilt tussen de top en de rest van de lijst, en hoe het door de jaren heen veranderde. Onderaan staan de hoogst genoteerde nummers per groep.',
+    zgIntro:'Hoe vaak hoor je een vrouw zingen in de Snob 2000? Hieronder zie je hoeveel nummers door mannen, door vrouwen of door beiden samen gezongen worden, en hoe dat verschilt tussen de top en de rest van de lijst. In de ‘Wat gebeurde er’ kan je bladeren om te zien welke dames dat jaar domineerden, of juist niet meer. Onderaan staan de hoogst genoteerde nummers per groep.',
     zgKpiFemale:(y)=> `nummers met vrouwelijke zang in ${y}`,
     zgKpiChange:(up,y)=> up? `meer vrouwelijke zangers dan in ${y}` : `minder vrouwelijke zangers dan in ${y}`,
     zgKpiChangeSub:(a,b)=> `van ${a}% naar ${b}% van de nummers`,
     zgKpiTop:(y)=> `vrouwelijke zang in de top 100 van ${y}`,
     zgWhole:(y)=> `De hele lijst in ${y}`,
     fhTitle:(y)=> `Wat gebeurde er ${y? `in ${y}` : 'het afgelopen jaar'} met de zangeressen?`, fhTag:(a,b)=> `${b} t.o.v. ${a}`,
-    fhIntro:(n,d,y0,rec,old)=> `<strong>${n}</strong> nummers met vrouwelijke zang, ${d===0? `evenveel als in ${y0}` : `${Math.abs(d)} ${d>0?'meer':'minder'} dan in ${y0}`}${rec? ` en het hoogste aantal ${old? 'tot dan toe' : 'ooit'}` : ''}. Nummers met gemengde zang tellen hier niet mee.`,
+    fhIntro:(n,d,y0,rec,old)=> `<strong>${n}</strong> nummers met vrouwelijke zang, ${d===0? `evenveel als in ${y0}` : `${Math.abs(d)} ${d>0?'meer':'minder'} dan in ${y0}`}${rec? ` en het hoogste aantal ${old? 'tot dan toe' : 'ooit'}` : ''}. Nummers met gemengde zang en duetten tellen hier niet mee.`,
     fhTop100:'Grootste sprong naar de top 100', fhUp:'Grootste stijger', fhDown:'Grootste daler', fhNew:'Hoogste nieuwe nummers', fhBack:'Hoogste terugkeer',
     fhT2k:(y)=> `Eruit: stonden in de Top 2000 van ${y}`, fhMost:'Meeste nummers', fhPlaces:(n)=> `${n} ${n===1?'plaats':'plaatsen'}`, fhNewTag:'nieuw', fhLast:(y,p)=> `laatst in ${y} op #${p}`,
     fhBackArtist:(a,y,n,old)=> `${a} stond in ${y} niet in de lijst, ${old? `in ${old}` : 'nu'} met ${n} nummers.`, fhWas:(p,y)=> `#${p} in ${y}`,
@@ -95,7 +95,7 @@ const STRINGS = {
     hhIntro:(a,b,c,d,y0,y)=> `De VS en het VK samen gingen van <strong>${a}%</strong> van de lijst in ${y0} naar <strong>${b}%</strong> in ${y}. Niet-Engelstalige nummers gingen van <strong>${c}%</strong> naar <strong>${d}%</strong>.`,
     hhWin:'Landen met de meeste winst', hhLose:'Landen met het meeste verlies', hhRecord:(old)=> old? 'Meer nummers dan in eerdere lijsten' : 'Meer nummers dan ooit', hhTop:'In de top 500', hhLang:'Andere talen dan Engels', hhNew:'Hoogste nieuwe nummer per land', hhLangName:(l)=> `${l} (taal)`,
     hkKicker:'Herkomst & taal', hkTitle:'Waar komt de muziek vandaan?',
-    hkIntro:'De Snob 2000 is vooral Amerikaans en Brits, en bijna helemaal Engelstalig. Hieronder zie je uit welke landen de muziek verder komt en in welke talen er gezongen wordt. Zet de VS en het VK of het Engels uit om te zien wat erachter schuilgaat.',
+    hkIntro:'De Snob 2000 is vooral Amerikaans en Brits, en bijna helemaal Engelstalig. Hieronder zie je uit welke landen de muziek verder komt en in welke talen er gezongen wordt. In de grafieken kan je de VS en VK of het Engels uitschakelen om duidelijker te kunnen zien wat erachter schuilgaat.',
     hkKpiUsUk:(y)=> `uit de VS of het VK in ${y}`,
     hkKpiNlBe:(y)=> `uit Nederland of België in ${y}`,
     hkKpiCountries:(y)=> `landen in de lijst van ${y}`,
@@ -120,7 +120,7 @@ const STRINGS = {
 
     // overzicht
     ovKicker:'Snapshot', ovTitle:'Overzicht',
-    ovIntro:(y0,y)=> `Van de allereerste Snob 2000 in ${y0} tot de lijst van ${y}: zo heeft de lijst zich door de jaren heen ontwikkeld. Welke nummers kwamen er nieuw bij, welke staan trots in de Hall of Fame, en wie maakten de mooiste entree of de grootste sprong omhoog?`,
+    ovIntro:(y0,y)=> `Van de allereerste SNOB 2000 in ${y0} tot de lijst van ${y}: zo heeft de lijst zich door de jaren heen ontwikkeld. Welke nummers kwamen er nieuw bij, welke staan trots in de Hall of Fame, en wie maakten de mooiste entree of de grootste sprong omhoog? Blader door de ‘Wat gebeurde er’ om de opvallende gebeurtenissen van dat jaar te zien.`,
     kpiUnique:'Unieke nummers ooit genoteerd',
     kpiAllYears:(n)=> `Nummers alle ${n} jaar genoteerd`,
     kpiArtists:'Unieke artiesten',
@@ -228,7 +228,7 @@ const STRINGS = {
     dhIntro:(a,b,y0,y)=> `Een nummer in de lijst van ${y} is gemiddeld <strong>${b} jaar</strong> oud, in ${y0} was dat <strong>${a} jaar</strong>.`,
     dhTop:'In de top 100', dhYears:'Jaartallen', dhMost:(y,n)=> `Meeste nummers: ${y} (${n}).`, dhOwn:(y)=> `Muziek uit ${y} zelf`, dhOwnSub:(n,m,y0)=> `${n} ${n===1?'nummer':'nummers'}, in ${y0} waren dat er ${m}`, dhNew:'Hoogste nieuwe nummer per decennium',
     dcKicker:'Muziekgeschiedenis', dcTitle:'Decennium &amp; jaartallen verdeling',
-    dcIntro:'Uit welk decennium of jaartal komen de nummers in de SNOB 2000, gebaseerd op releasejaar. Klik op een decennium voor een uitsplitsing naar de jaartallen.',
+    dcIntro:'Uit welk decennium of jaartal komen de nummers in de SNOB 2000, gebaseerd op releasejaar? Blader door de ‘Wat gebeurde er’ om de opvallende gebeurtenissen m.b.t. de jaartallen te zien. Klik in de grafiek op een decennium voor een uitsplitsing naar de jaartallen.',
     dcGroupBy:'VERDELING PER', dcDecade:'Decennium', dcYear:'Jaartal',
     dcAllEditions:(n)=> `Alle jaargangen (${n})`,
     dcUnknown:(u,pct,n)=> `${u} nummer(s) zonder bekend releasejaar niet meegeteld (${pct}% van ${n}).`,
@@ -260,7 +260,7 @@ const STRINGS = {
     // genres
     gnKicker:'Genres over the years',
     gnTitle:'Genre breakdown',
-    gnIntro:'The Snob 2000 is dominated by rock. Below you can see how that rock genre is made up, and which other genres appear in the list. Point at a genre in the chart or table to highlight it; click it in the table for its highest-ranked songs.',
+    gnIntro:'The Snob 2000 is dominated by rock. Browse through ‘What happened’ to see how that went in past years. Below it you can see how that rock genre is made up, and which other genres appear in the list. Click in the genre table at the bottom to see the highest-ranked songs per genre.',
     gnPp:'pts',
     gnKpiLargest:(y)=> `largest genre in ${y}`,
     gnKpiRiser:(y)=> `biggest share gain since ${y}`,
@@ -286,14 +286,14 @@ const STRINGS = {
 
     // vocals
     zgKicker:'Vocals', zgTitle:'Who is singing?',
-    zgIntro:'How often do you hear a woman sing in the Snob 2000? Below you can see how many songs are sung by men, by women or by both together, how that differs between the top and the rest of the list, and how it has changed over the years. At the bottom are the highest-ranked songs per group.',
+    zgIntro:'How often do you hear a woman sing in the Snob 2000? Below you can see how many songs are sung by men, by women or by both together, and how that differs between the top and the rest of the list. You can browse through ‘What happened’ to see which women dominated that year, or no longer did. At the bottom are the highest-ranked songs per group.',
     zgKpiFemale:(y)=> `songs with female vocals in ${y}`,
     zgKpiChange:(up,y)=> up? `more female singers than in ${y}` : `fewer female singers than in ${y}`,
     zgKpiChangeSub:(a,b)=> `from ${a}% to ${b}% of the songs`,
     zgKpiTop:(y)=> `female vocals in the ${y} top 100`,
     zgWhole:(y)=> `The whole list in ${y}`,
     fhTitle:(y)=> `What happened with the female singers in ${y || 'the past year'}?`, fhTag:(a,b)=> `${b} vs ${a}`,
-    fhIntro:(n,d,y0,rec,old)=> `<strong>${n}</strong> songs with female vocals, ${d===0? `the same as in ${y0}` : `${Math.abs(d)} ${d>0?'more':'fewer'} than in ${y0}`}${rec? ` and the highest number ${old? 'up to then' : 'ever'}` : ''}. Songs with mixed vocals are not included here.`,
+    fhIntro:(n,d,y0,rec,old)=> `<strong>${n}</strong> songs with female vocals, ${d===0? `the same as in ${y0}` : `${Math.abs(d)} ${d>0?'more':'fewer'} than in ${y0}`}${rec? ` and the highest number ${old? 'up to then' : 'ever'}` : ''}. Songs with mixed vocals and duets are not included here.`,
     fhTop100:'Biggest jump into the top 100', fhUp:'Biggest climber', fhDown:'Biggest faller', fhNew:'Highest new songs', fhBack:'Highest return',
     fhT2k:(y)=> `Out: they were in the ${y} Top 2000`, fhMost:'Most songs', fhPlaces:(n)=> `${n} ${n===1?'place':'places'}`, fhNewTag:'new', fhLast:(y,p)=> `last in ${y} at #${p}`,
     fhBackArtist:(a,y,n,old)=> `${a} was not in the ${y} list and ${old? `had ${n} songs in ${old}` : `now has ${n} songs`}.`, fhWas:(p,y)=> `#${p} in ${y}`,
@@ -308,7 +308,7 @@ const STRINGS = {
     hhIntro:(a,b,c,d,y0,y)=> `The US and the UK together went from <strong>${a}%</strong> of the list in ${y0} to <strong>${b}%</strong> in ${y}. Songs not sung in English went from <strong>${c}%</strong> to <strong>${d}%</strong>.`,
     hhWin:'Countries that gained most', hhLose:'Countries that lost most', hhRecord:(old)=> old? 'More songs than in earlier lists' : 'More songs than ever', hhTop:'In the top 500', hhLang:'Languages other than English', hhNew:'Highest new song per country', hhLangName:(l)=> `${l} (language)`,
     hkKicker:'Origin & language', hkTitle:'Where does the music come from?',
-    hkIntro:'The Snob 2000 is mostly American and British, and almost entirely in English. Below you can see which other countries the music comes from and in which languages it is sung. Switch off the US and UK, or English, to see what lies behind them.',
+    hkIntro:'The Snob 2000 is mostly American and British, and almost entirely in English. Below you can see which other countries the music comes from and in which languages it is sung. In the charts you can switch off the US and UK, or English, to see more clearly what lies behind them.',
     hkKpiUsUk:(y)=> `from the US or UK in ${y}`,
     hkKpiNlBe:(y)=> `from the Netherlands or Belgium in ${y}`,
     hkKpiCountries:(y)=> `countries in the ${y} list`,
@@ -333,7 +333,7 @@ const STRINGS = {
 
     // overzicht
     ovKicker:'Snapshot', ovTitle:'Overview',
-    ovIntro:(y0,y)=> `From the very first Snob 2000 in ${y0} to the ${y} list: this is how the countdown has grown over the years. Which songs are new, which proudly made the Hall of Fame, and which made the best debut or the biggest leap up?`,
+    ovIntro:(y0,y)=> `From the very first SNOB 2000 in ${y0} to the ${y} list: this is how the countdown has grown over the years. Which songs are new, which proudly made the Hall of Fame, and which made the best debut or the biggest leap up? Browse through ‘What happened’ to see the notable events of that year.`,
     kpiUnique:'Unique songs ever listed',
     kpiAllYears:(n)=> `Songs listed in all ${n} years`,
     kpiArtists:'Unique artists',
@@ -441,7 +441,7 @@ const STRINGS = {
     dhIntro:(a,b,y0,y)=> `A song in the ${y} list is <strong>${b} years</strong> old on average; in ${y0} that was <strong>${a} years</strong>.`,
     dhTop:'In the top 100', dhYears:'Release years', dhMost:(y,n)=> `Most songs: ${y} (${n}).`, dhOwn:(y)=> `Music from ${y} itself`, dhOwnSub:(n,m,y0)=> `${n} ${n===1?'song':'songs'}, in ${y0} it was ${m}`, dhNew:'Highest new song per decade',
     dcKicker:'Music history', dcTitle:'Decade &amp; release year breakdown',
-    dcIntro:'Which decade or year do the SNOB 2000 songs come from, based on release year. Click a decade for a breakdown by year.',
+    dcIntro:'Which decade or year do the SNOB 2000 songs come from, based on release year? Browse through ‘What happened’ to see the notable changes regarding the release years. Click a decade in the chart for a breakdown by year.',
     dcGroupBy:'GROUP BY', dcDecade:'Decade', dcYear:'Year',
     dcAllEditions:(n)=> `All editions (${n})`,
     dcUnknown:(u,pct,n)=> `${u} song(s) without a known release year not counted (${pct}% of ${n}).`,
@@ -678,12 +678,12 @@ const YEAR_STORY = {
   },
   2016: {
     nl: [
-      '<strong>Het jaar van het afscheid.</strong> David Bowie, Prince en Leonard Cohen overleden allemaal in 2016, en dat is te zien. Lazarus van Bowie kwam nieuw binnen op #3. Zo hoog kwam een nieuw nummer nooit eerder binnen, en ook daarna niet meer. Blackstar ging van #593 naar #7, en Bowie van zes naar twaalf nummers. You Want It Darker van Cohen volgde op #30. Van Prince steeg Mountains van #1642 naar #149 en Condition Of The Heart van #1167 naar #230.',
+      '<strong>Het jaar van het afscheid.</strong> David Bowie, Prince en Leonard Cohen overleden allemaal in 2016, en dat is te zien. Lazarus van Bowie kwam nieuw binnen op #3. Zo hoog kwam een nieuw nummer nooit eerder binnen, en ook daarna niet meer. De single Blackstar was al uit in 2015 en ging nu van #593 naar #7, en Bowie van zes naar twaalf nummers. You Want It Darker van Cohen volgde op #30. Van Prince steeg Mountains van #1642 naar #149 en Condition Of The Heart van #1167 naar #230.',
       '<strong>Bovenaan wisselden twee nummers van plaats.</strong> Exit Music (For A Film) van Radiohead ging van #2 naar #1. Rebellion (Lies) van Arcade Fire, dat twee keer op rij had gewonnen, zakte naar #2. Door een gerichte stemactie van Heidevolk en hun achterban steeg Saksenland van #1817 naar #9.',
       '<strong>Primeur op de radio.</strong> 2016 was het allereerste jaar dat de Snob 2000 volledig op een landelijk radiostation (KX Radio) werd uitgezonden. Vanaf 2017 is Pinguin Radio de vaste zender van de lijst.',
     ],
     en: [
-      '<strong>The year of goodbyes.</strong> David Bowie, Prince and Leonard Cohen all died in 2016, and it shows. Bowie\'s Lazarus came in at #3. No new song had ever entered that high, and none has since. Blackstar went from #593 to #7, and Bowie from six songs to twelve. Cohen\'s You Want It Darker followed at #30. By Prince, Mountains climbed from #1642 to #149 and Condition Of The Heart from #1167 to #230.',
+      '<strong>The year of goodbyes.</strong> David Bowie, Prince and Leonard Cohen all died in 2016, and it shows. Bowie\'s Lazarus came in at #3. No new song had ever entered that high, and none has since. The single Blackstar was already out in 2015 and now went from #593 to #7, and Bowie from six songs to twelve. Cohen\'s You Want It Darker followed at #30. By Prince, Mountains climbed from #1642 to #149 and Condition Of The Heart from #1167 to #230.',
       '<strong>At the top, two songs swapped places.</strong> Exit Music (For A Film) by Radiohead went from #2 to #1. Rebellion (Lies) by Arcade Fire, which had won twice in a row, dropped to #2. Thanks to a voting campaign by Heidevolk and their fans, Saksenland climbed from #1817 to #9.',
       '<strong>A radio first.</strong> 2016 was the very first year in which the whole Snob 2000 was broadcast on a national radio station (KX Radio). Since 2017, Pinguin Radio has been the list\'s regular station.',
     ],
@@ -997,12 +997,12 @@ function renderZoeken(){
       <p>${t('zkIntro')}</p>
     </div>
     <div class="card">
-      <label class="top5-toggle"><input type="checkbox" id="top5Toggle" ${top5On?'checked':''}><span>${t('zkTop5', CUR_YEAR)}</span></label>
       <div class="controls">
         <div class="search-box">
           <input type="text" id="searchInput" placeholder="${esc(t('zkPlaceholder'))}" autocomplete="off">
           <div class="search-results" id="searchResults"></div>
         </div>
+        <label class="top5-toggle"><input type="checkbox" id="top5Toggle" ${top5On?'checked':''}><span>${t('zkTop5', CUR_YEAR)}</span></label>
       </div>
       <div class="chips" id="chips"></div>
       <canvas id="compareChart" height="110"></canvas>

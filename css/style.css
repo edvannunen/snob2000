@@ -202,7 +202,7 @@
   #toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
 
   /* ---------- SEARCH / COMPARE ---------- */
-  .search-box{ position:relative; flex:1; min-width:240px;}
+  .search-box{ position:relative; flex:0 1 auto; min-width:240px;}
   .search-results{
     position:absolute; top:100%; left:0; right:0; background:#fff; border:1px solid var(--line); border-radius:8px;
     margin-top:4px; max-height:280px; overflow:auto; box-shadow:var(--shadow); z-index:20; display:none;
@@ -336,13 +336,14 @@
   @media(max-width:1000px){ .kpi-grid-5{ grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); } }
 
   /* compare page: "Top 5 van <jaar>" switch above the search box */
-  .top5-toggle{ display:inline-flex; align-items:center; gap:14px; cursor:pointer; margin:2px 0 18px; user-select:none; }
-  .top5-toggle input{ appearance:none; -webkit-appearance:none; width:30px; height:30px; margin:0; border:3px solid var(--ink); border-radius:6px; background:#fff; cursor:pointer; display:grid; place-content:center; transition:.15s; }
-  .top5-toggle input::after{ content:''; width:14px; height:8px; border:solid #fff; border-width:0 0 4px 4px; transform:rotate(-45deg) translate(1px,-2px); opacity:0; }
+  .top5-toggle{ display:inline-flex; align-items:center; gap:10px; cursor:pointer; margin:0; user-select:none; }
+  .controls:has(.top5-toggle){ column-gap:20px; }
+  .top5-toggle input{ appearance:none; -webkit-appearance:none; width:26px; height:26px; margin:0; border:3px solid var(--ink); border-radius:6px; background:#fff; cursor:pointer; display:grid; place-content:center; transition:.15s; }
+  .top5-toggle input::after{ content:''; width:12px; height:7px; border:solid #fff; border-width:0 0 3px 3px; transform:rotate(-45deg) translate(1px,-2px); opacity:0; }
   .top5-toggle input:checked{ background:var(--red); border-color:var(--red); }
   .top5-toggle input:checked::after{ opacity:1; }
   .top5-toggle input:focus-visible{ outline:3px solid rgba(200,0,0,.35); outline-offset:3px; }
-  .top5-toggle span{ font-family:'Anton',sans-serif; font-size:clamp(24px,3.2vw,34px); line-height:1; text-transform:uppercase; letter-spacing:.5px; color:var(--ink); }
+  .top5-toggle span{ font-family:'Anton',sans-serif; font-size:26px; line-height:1; text-transform:uppercase; letter-spacing:.5px; color:var(--ink); }
   .top5-toggle input:not(:checked) + span{ color:#a19c8e; }
 
   /* rank sparklines (Hall of Fame) */
